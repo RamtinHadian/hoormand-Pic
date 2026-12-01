@@ -39,7 +39,7 @@ for (const f of Object.values(catalog.features)) for (const s of f.screens)
 const problems = [];
 let data, prep, cutTimes = [], voice = null, whooshes = [];
 if (!PRESENTER) {
-  const SHOWS_SCREENS = new Set(['feature', 'modules']);
+  const SHOWS_SCREENS = new Set(['feature', 'modules', 'connect']);
   script.scenes.forEach((sc, i) => {
     if (sc.type === 'feature' && !catalog.features[sc.feature]) problems.push(`scene ${i + 1}: unknown feature "${sc.feature}"`);
     if (sc.type === 'modules') sc.items.forEach(k => { if (!catalog.features[k]) problems.push(`scene ${i + 1}: unknown module "${k}"`); });
