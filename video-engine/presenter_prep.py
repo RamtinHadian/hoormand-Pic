@@ -3,7 +3,7 @@
 - removes long pauses (jump cuts), keeping a short breath around each cut
 - light colour grade, voice loudness normalised
 - writes JPEG frames + voice.wav + cuts.json (maps original times -> cut times)
-usage: presenter_prep.py raw.mp4 out_dir [--keep-gap 0.22] [--min-silence 0.3] [--noise -32]
+usage: presenter_prep.py raw.mp4 out_dir [--keep-gap 0.22] [--min-silence 0.3] [--noise -32] [--detect denoised.wav] [--untouched]
 """
 import sys, os, re, json, subprocess, argparse
 
@@ -14,12 +14,14 @@ ap.add_argument('--min-silence', type=float, default=0.3)
 ap.add_argument('--noise', default='-32dB')
 ap.add_argument('--fps', type=int, default=30)
 ap.add_argument('--audio-only', action='store_true', help='input is a voice recording (no picture): no frames, studio voice chain')
+ap.add_argument('--detect', help='find the pauses in this audio instead (e.g. a denoised copy of a noisy room); the output still uses the raw recording')
+ap.add_argument('--untouched', action='store_true', help='keep the original picture and sound exactly as recorded: no colour grade, no voice processing (only the jump cuts)')
 ap.add_argument('--drop', action='append', default=[], help='a-b seconds of the raw recording to cut out (e.g. a mouth sound effect); repeatable')
 a = ap.parse_args()
 os.makedirs(os.path.join(a.out, 'frames'), exist_ok=True)
 
 dur = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', a.raw]).decode())
-log = subprocess.run(['ffmpeg', '-i', a.raw, '-af', f'silencedetect=noise={a.noise}:d={a.min_silence}', '-f', 'null', '-'],
+log = subprocess.run(['ffmpeg', '-i', a.detect or a.raw, '-af', f'silencedetect=noise={a.noise}:d={a.min_silence}', '-f', 'null', '-'],
                      capture_output=True, text=True).stderr
 starts = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]
 ends = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
@@ -54,8 +56,8 @@ if a.audio_only:
     sys.exit(0)
 cut = os.path.join(a.out, 'cut.mp4')
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', a.raw,
-                '-vf', f"select='{sel}',setpts=N/{a.fps}/TB,fps={a.fps},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,eq=contrast=1.06:saturation=1.12:brightness=0.01",
-                '-af', f"aselect='{sel}',asetpts=N/SR/TB,highpass=f=80,afftdn=nf=-25,loudnorm=I=-15:TP=-1.5:LRA=9",
+                '-vf', f"select='{sel}',setpts=N/{a.fps}/TB,fps={a.fps},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920" + ('' if a.untouched else ",eq=contrast=1.06:saturation=1.12:brightness=0.01"),
+                '-af', f"aselect='{sel}',asetpts=N/SR/TB" + ('' if a.untouched else ",highpass=f=80,afftdn=nf=-25,loudnorm=I=-15:TP=-1.5:LRA=9"),
                 '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-c:a', 'pcm_s16le', cut.replace('.mp4', '.mkv')], check=True)
 cutmkv = cut.replace('.mp4', '.mkv')
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', cutmkv, '-vn', '-ar', '48000', '-ac', '2', os.path.join(a.out, 'voice.wav')], check=True)
