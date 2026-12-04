@@ -57,9 +57,13 @@ if (!PRESENTER) {
   // original recording time -> time after pause removal
   const map = script.presenter.times === 'cut' ? (t => t) : t => { let acc = 0; for (const [a, b] of prep.keep) { if (t < a) return acc; if (t <= b) return acc + t - a; acc += b - a; } return acc; };
   { let acc = 0; for (const [a, b] of prep.keep.slice(0, -1)) { acc += b - a; cutTimes.push(acc); } }
+  // karaoke chunks: [[t, "word"], ...] per chunk (original times); *word* = yellow keyword
+  if (script.chunks) script.captions = script.chunks.map(ch => [ch[0][0], ch.map(w => w[1]).join(' '), undefined, ch]);
   const caps = script.captions.map((c, i) => {
-    const [t, text, end] = c; const nxt = script.captions[i + 1];
-    return { at: map(t), end: map(end ?? (nxt ? nxt[0] : prep.original)), text };
+    const [t, text, end, words] = c; const nxt = script.captions[i + 1];
+    const out = { at: map(t), end: map(end ?? (nxt ? nxt[0] : prep.original)), text };
+    if (words) out.words = words.map(([wt, w]) => ({ at: map(wt), w }));
+    return out;
   });
   const overlays = script.overlays.map(o => {
     const m = { ...o };
@@ -76,7 +80,7 @@ if (!PRESENTER) {
     const mentionsHoormand = c.text.includes('هورمند');
     if (!hit && !mentionsHoormand) return;
     const covered = overlays.some(o => o.type === 'feature' && o.t0 <= c.at + .3 && o.t1 >= c.at);
-    if (mentionsHoormand && !covered) problems.push(`caption "${c.text}" (${c.at.toFixed(1)}s) talks about Hoormand but no feature overlay shows app screens there`);
+    if (mentionsHoormand && !covered && !script.fullFrame) problems.push(`caption "${c.text}" (${c.at.toFixed(1)}s) talks about Hoormand but no feature overlay shows app screens there`);
   });
   // every number Ramtin says is written on screen: a caption with digits that no graphic covers gets an auto `num` overlay
   if (script.autoNumbers !== false) {
@@ -101,7 +105,7 @@ if (!PRESENTER) {
   }
   const end = script.endCard ? { ...script.endCard, t0: prep.duration } : null;
   const total = prep.duration + (end ? end.dur : 0);
-  data = { ...base, captions: caps, overlays, cutTimes, endCard: end, total };
+  data = { ...base, captions: caps, overlays, cutTimes, endCard: end, total, fullFrame: !!script.fullFrame, capStyle: script.capStyle, capTop: script.capTop };
   if (prep.audioOnly) {
     // voice-only episode: no picture of Ramtin; a per-frame loudness envelope drives the on-screen voice visual
     const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', voice, '-ac', '1', '-ar', '4800', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });

@@ -4,6 +4,33 @@
   const css = `
   #pvwrap{position:absolute;inset:0;overflow:hidden;background:#0b1630}
   #pv{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 0}
+  .kc{position:absolute;left:0;right:0;display:flex;justify-content:center}
+  .kp{position:relative;max-width:960px;padding:18px 34px 30px;border-radius:34px;background:linear-gradient(160deg,rgba(14,30,72,.9),rgba(8,18,46,.9));
+      box-shadow:0 18px 50px rgba(0,10,40,.45),inset 0 0 0 2px rgba(120,190,255,.28);opacity:0}
+  .kw{position:relative;display:flex;flex-wrap:wrap;justify-content:center;direction:rtl}
+  .kword{display:inline-block;margin:0 11px;color:#fff;font:900 68px/1.4 V;opacity:0;transition:none;text-shadow:0 3px 10px rgba(0,0,0,.35)}
+  .kword.key{color:#ffd23f}
+  .kword.on{color:#fff;text-shadow:0 0 22px rgba(120,220,255,.75),0 3px 10px rgba(0,0,0,.35)}
+  .kword.key.on{color:#ffe27a;text-shadow:0 0 26px rgba(255,210,63,.8),0 3px 10px rgba(0,0,0,.35)}
+  .kg{position:absolute;left:34px;top:0;height:9px;border-radius:9px;opacity:0;box-shadow:0 0 18px rgba(80,200,255,.7)}
+  .bevel{position:absolute;inset:0;background:radial-gradient(80% 55% at 50% 38%,rgba(30,70,140,.55),rgba(6,14,36,.88) 75%)}
+  .berays{position:absolute;left:50%;top:680px;width:1600px;height:1600px;margin:-800px 0 0 -800px;border-radius:50%;
+      background:repeating-conic-gradient(from 0deg,rgba(120,200,255,.10) 0deg 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%)}
+  .becard{position:absolute;left:50%;top:400px;width:640px;margin-left:-320px;padding:60px 56px;border-radius:56px;background:rgba(255,255,255,.08);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.4);backdrop-filter:blur(6px);opacity:0}
+  .becard img{width:100%;display:block}
+  .betitle{position:absolute;left:0;right:0;top:1110px;text-align:center;direction:ltr;color:#fff;font:800 112px V;letter-spacing:1px;overflow:hidden;opacity:0}
+  .betitle b{color:#ffd23f;font-weight:900}
+  .betitle i{position:absolute;top:0;bottom:0;left:30%;width:28%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);opacity:0}
+  .beline{position:absolute;left:0;right:0;text-align:center;color:#d7e6ff;font:700 50px V;opacity:0}
+  .beline .y{color:#ffd23f}
+  .becon{position:absolute;left:0;right:0;display:flex;justify-content:center;direction:ltr;opacity:0}
+  .becon span{display:inline-flex;align-items:center;gap:22px;min-width:640px;padding:16px 40px 16px 18px;border-radius:999px;background:rgba(255,255,255,.12);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+  .becon em{width:84px;height:84px;border-radius:50%;background:linear-gradient(140deg,#2f7fe0,#3ee0ff);display:flex;align-items:center;justify-content:center}
+  .becon em svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:2}
+  .becon b{color:#fff;font:800 56px V}
+  .becon small{margin-left:auto;color:#a9c4ee;font:700 34px V;direction:rtl}
   #pvshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,30,70,.0) 55%,rgba(10,25,60,.35) 100%)}
   .pp{position:absolute;left:0;right:0;top:0;height:1000px}
   .card{position:absolute;background:#fff;border-radius:34px;box-shadow:0 18px 50px rgba(20,50,110,.16)}
@@ -707,6 +734,59 @@
     });
     return vs;
   }
+  // ---- karaoke captions: words land one by one on a glass pill, the spoken word lights up ----
+  function karaokeCaptions(data, caps) {
+    const top = data.capTop || 1450;
+    data.captions.forEach((c, ci) => {
+      if (!c.words || !c.words.length) return;
+      const box = h(`<div class="kc" style="top:${top}px"><div class="kp"><i class="kg"></i><div class="kw"></div></div></div>`); caps.appendChild(box);
+      const pill = box.querySelector('.kp'), row = box.querySelector('.kw'), glow = box.querySelector('.kg');
+      const end = c.end, t0 = c.words[0].at;
+      anim(pill, [{ t: t0 - .08, o: 0, s: .82, y: 30, b: 8 }, { t: t0 + .22, o: 1, s: 1, y: 0, b: 0, e: 'back' }, { t: end - .16, o: 1, s: 1, y: 0, b: 0 }, { t: end, o: 0, s: .96, y: -26, b: 6, e: 'in' }]);
+      const els = c.words.map((w, i) => {
+        const key = /^\*.*\*$/.test(w.w), txt = w.w.replace(/\*/g, '');
+        const el = h(`<span class="kword${key ? ' key' : ''}">${txt}</span>`); row.appendChild(el);
+        anim(el, [{ t: w.at - .1, o: 0, y: 34, s: .7, b: 10 }, { t: w.at + .18, o: 1, y: 0, s: 1, b: 0, e: 'back' }]);
+        return { el, at: w.at, nxt: i + 1 < c.words.length ? c.words[i + 1].at : end, key };
+      });
+      hook(t => {
+        let on = -1; els.forEach((w, i) => { if (t >= w.at - .02 && t < w.nxt) on = i; });
+        if (on > 0 && t - els[on].at < .14) { const u = EASE.out(clamp((t - els[on].at) / .14, 0, 1)), a = els[on - 1].el, b = els[on].el;
+          glow.style.opacity = 1; glow.style.width = (lerp(a.offsetWidth, b.offsetWidth, u) + 34) + 'px';
+          glow.style.transform = `translate(${lerp(a.offsetLeft, b.offsetLeft, u) - 17}px,${18 + lerp(a.offsetTop + a.offsetHeight, b.offsetTop + b.offsetHeight, u) - 10}px)`;
+          els.forEach((w, i) => w.el.classList.toggle('on', i === on)); return; }
+        els.forEach((w, i) => w.el.classList.toggle('on', i === on));
+        const g = on >= 0 ? els[on].el : null;
+        if (g && t >= t0 && t < end) {
+          glow.style.opacity = 1; glow.style.width = (g.offsetWidth + 34) + 'px';
+          glow.style.transform = `translate(${g.offsetLeft - 17}px,${18 + g.offsetTop + g.offsetHeight - 10}px)`;
+          glow.style.background = els[on].key ? 'linear-gradient(90deg,#ffd23f,#ffb020)' : 'linear-gradient(90deg,#3ee0ff,#2f7fe0)';
+        } else glow.style.opacity = 0;
+      });
+    });
+  }
+  // ---- brand end card over the blurred last frame: logo, Hoormand CRM, ways to reach us ----
+  function brandEnd(e, root, wrap) {
+    const t0 = e.t0;
+    hook(t => { const u = clamp((t - t0) / .6, 0, 1); wrap.style.filter = u > 0 ? `blur(${18 * u}px) brightness(${1 - .55 * u})` : ''; wrap.style.transform = u > 0 ? `scale(${1 + .06 * u})` : ''; });
+    const veil = h(`<div class="bevel"></div>`); root.appendChild(veil); anim(veil, [{ t: t0 - .001, o: 0 }, { t: t0 + .6, o: 1 }]);
+    const rays = h(`<div class="berays"></div>`); root.appendChild(rays);
+    anim(rays, [{ t: t0 + .2, o: 0, s: .5 }, { t: t0 + 1.2, o: 1, s: 1.1 }]);
+    hook(t => { rays.style.rotate = `${(t - t0) * 12}deg`; });
+    const card = h(`<div class="becard"><img src="${DATA.logoFullWhite}"></div>`); root.appendChild(card);
+    anim(card, [{ t: t0 + .25, o: 0, s: .6, y: 40, b: 14 }, { t: t0 + .95, o: 1, s: 1, y: 0, b: 0, e: 'back' }]);
+    const title = h(`<div class="betitle"><span>Hoormand</span> <b>CRM</b><i></i></div>`); root.appendChild(title);
+    anim(title, [{ t: t0 + .7, o: 0, y: 40, b: 10 }, { t: t0 + 1.2, o: 1, y: 0, b: 0, e: 'out' }]);
+    const sh = title.querySelector('i'); hook(t => { const u = clamp((t - t0 - 1.3) / .9, 0, 1); sh.style.transform = `translateX(${-120 + 240 * u}%) skewX(-20deg)`; sh.style.opacity = u > 0 && u < 1 ? 1 : 0; });
+    let y = 1285;
+    if (e.line) { const l = h(`<div class="beline" style="top:${y}px">${richText(e.line)}</div>`); root.appendChild(l); enter(l, t0 + 1.15, .5, 30); y += 120; }
+    (e.contacts || []).forEach((c, i) => {
+      const row = h(`<div class="becon" style="top:${y}px"><span><em>${svg(c.icon)}</em><b>${c.text}</b>${c.label ? `<small>${c.label}</small>` : ''}</span></div>`); root.appendChild(row);
+      const at = t0 + 1.45 + i * .22;
+      anim(row, [{ t: at, o: 0, x: -120, b: 8 }, { t: at + .45, o: 1, x: 0, b: 0, e: 'back' }]);
+      sfx(at, 'pop', .35); y += 132;
+    });
+  }
   window.buildPresenter = function (data) {
     DATA = data;
     const stage = document.getElementById('stage');
@@ -714,6 +794,7 @@
     const wrap = h(`<div id="pvwrap"><img id="pv"><div id="pvshade"></div></div>`); stage.insertBefore(wrap, stage.firstChild);
     let pv = wrap.querySelector('#pv');
     if (data.voiceOnly) { pv.remove(); wrap.querySelector('#pvshade').remove(); pv = buildVoiceStage(data); wrap.appendChild(pv); }
+    if (data.fullFrame) wrap.querySelector('#pvshade').remove(); // full-frame: the recording is shown exactly as shot
     const panel = document.getElementById('panel'); panel.style.height = '1000px';
     const scenes = document.getElementById('scenes'), caps = document.getElementById('caps');
     document.getElementById('wm').innerHTML = `<i><img src="${data.logoMark}"></i><span>${data.brand.website}</span>`;
@@ -737,12 +818,13 @@
       const p = pAt(t);
       panel.style.transform = `translateY(${-1060 * (1 - p)}px)`;
       let k = 0; for (const c of cutsAt) if (c <= t) k++;
-      const punch = data.voiceOnly ? 1.0 : (k % 2) ? 1.075 : 1.0;
+      const punch = (data.voiceOnly || data.fullFrame) ? 1.0 : (k % 2) ? 1.075 : 1.0;
       const z = lerp(punch, 1, p), dy = (data.voiceOnly ? 470 : 520) * p;
       pv.style.transform = `translateY(${dy}px) scale(${z})`;
       caps.style.transform = `translateY(${-440 * p}px)`;
     });
-    data.captions.forEach(c => {
+    if (data.capStyle === 'karaoke') karaokeCaptions(data, caps);
+    else data.captions.forEach(c => {
       const el = h(`<div class="cap" style="top:1400px"><div>${richText(c.text)}</div></div>`); caps.appendChild(el);
       anim(el, [{ t: c.at - .001, o: 0, s: .85, y: 14 }, { t: c.at + .12, o: 1, s: 1, y: 0, e: 'back' }, { t: c.end - .05, o: 1 }, { t: c.end, o: 0, e: 'lin' }]);
     });
@@ -751,7 +833,7 @@
       sfx(data.endCard.t0, 'riser', .6); sfx(data.endCard.t0 + .7, 'ding', .8);
       const e = data.endCard, root = h(`<section class="scene"></section>`); stage.appendChild(root);
       anim(root, [{ t: e.t0 - .001, o: 0 }, { t: e.t0 + .4, o: 1 }]);
-      B.end({ line: e.line }, root, e.t0, e.t0 + e.dur);
+      if (e.style === 'brand') brandEnd(e, root, wrap); else B.end({ line: e.line }, root, e.t0, e.t0 + e.dur);
       if (e.sub) { const s = h(`<div class="endline" style="top:1640px;font-size:44px;color:#cfe0ff">${e.sub}</div>`); root.appendChild(s); enter(s, e.t0 + 1.0); }
       const wm = document.getElementById('wm'); anim(wm, [{ t: 0, o: .85 }, { t: e.t0, o: .85 }, { t: e.t0 + .3, o: 0 }]);
     }
