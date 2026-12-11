@@ -32,7 +32,7 @@ See `example-post.json`. Fields:
 - `number`: scenario number (1–500), `type`: `sales` or `ai`
 - `icon`: one of bell, phone, chart, funnel, users, box, doc, calendar, gift, shield, money, chat, ai, target, lock, mic
 - text fields accept `<g>…</g>` for the blue accent, `<o>…</o>` for ONE short word inside the hand-drawn oval (hook title only) and `<br>` for a line break
-- look: blue brand poster style (cover slide and last slide dark blue, slides 2–5 light with a blue card), script word above each light-slide title is added by the engine; do NOT start rule.title with «قانون» or turn.title with «حالا»
+- look: blue brand poster style (cover slide and last slide dark blue, slides 2–5 light with a blue card), a small blue label word above each light-slide title is added by the engine; all text uses Vazirmatn only; do NOT start rule.title with «قانون» or turn.title with «حالا»
 - `hook.title` max ~6 words per line, 2 lines; `hook.sub` max ~20 words
 - `rule.title` short; `rule.cards`: exactly 3, each `t` max ~18 words
 - `turn.shot`, `how.shot`: path inside this repo (use `ocean/…`), optional `crop` [left, top, right, bottom] in source pixels
