@@ -39,16 +39,18 @@ for (const f of Object.values(catalog.features)) for (const s of f.screens)
 const problems = [];
 let data, prep, cutTimes = [], voice = null, whooshes = [];
 if (!PRESENTER) {
-  const SHOWS_SCREENS = new Set(['feature', 'modules', 'connect']);
+  const SHOWS_SCREENS = new Set(['feature', 'modules', 'connect', 'chapter', 'section']);
   script.scenes.forEach((sc, i) => {
     if (sc.type === 'feature' && !catalog.features[sc.feature]) problems.push(`scene ${i + 1}: unknown feature "${sc.feature}"`);
+    if (sc.type === 'chapter' && !(sc.screens || []).length) problems.push(`scene ${i + 1}: chapter needs app screens`);
+    for (const s of (sc.screens || [])) { const f = typeof s === 'string' ? s : s.file; if (f && !fs.existsSync(path.join(HERE, catalog.imageRoot, f))) problems.push(`scene ${i + 1}: missing screen ${f}`); }
     if (sc.type === 'modules') sc.items.forEach(k => { if (!catalog.features[k]) problems.push(`scene ${i + 1}: unknown module "${k}"`); });
     if (SHOWS_SCREENS.has(sc.type) || sc.type === 'end' || sc.noScreensOk) return;
     const text = (sc.captions || []).map(c => typeof c === 'string' ? c : c.text).join(' ') + ' ' + (sc.big || '') + ' ' + (sc.sub || '');
     for (const [k, f] of Object.entries(catalog.features))
       for (const kw of f.keywords) if (text.includes(kw)) problems.push(`scene ${i + 1} (${sc.type}) talks about "${kw}" (${k}) but shows no app screens -> use a "feature" scene with feature "${k}"`);
   });
-  data = { ...base, scenes: script.scenes };
+  data = { ...base, scenes: script.scenes, atlas: script.atlas };
   let acc = 0; for (const s of script.scenes.slice(0, -1)) { acc += s.dur; whooshes.push(acc); }
 } else {
   const dir = path.resolve(path.dirname(scriptPath), script.presenter.prep);
@@ -164,7 +166,7 @@ ff.stdin.end(); await new Promise(r => ff.on('close', r)); await browser.close()
 // ---- audio: generated music bed (+ whooshes); voice on top in presenter mode ----
 const bed = out.replace(/\.mp4$/, '.music.wav');
 const userAudio = opt('audio') || voice;
-if (opt('no-music') && !userAudio) { fs.renameSync(silent, out); }
+if (opt('no-music') && !userAudio && !sfxEvents.length) { fs.renameSync(silent, out); }
 else {
   if (!opt('no-music')) execFileSync('python3', [path.join(HERE, 'music.py'), bed, String(total), whooshes.join(',')], { stdio: 'inherit' });
   const inputs = ['-i', silent]; const parts = []; let k = 1;
@@ -180,11 +182,11 @@ else {
     fs.writeFileSync(ev, JSON.stringify(sfxEvents));
     execFileSync('python3', [path.join(HERE, 'sfx.py'), ev, wav, String(total)], { stdio: 'inherit' });
     inputs.push('-i', wav); parts.push(`[${k}:a]volume=${userAudio ? 0.55 : 0.75}[m${k}]`); k++;
-    process.on('exit', () => { fs.rmSync(ev, { force: true }); fs.rmSync(wav, { force: true }); });
+    if (!opt('stems')) process.on('exit', () => { fs.rmSync(ev, { force: true }); fs.rmSync(wav, { force: true }); });
   }
   const labels = parts.map((_, i) => `[m${i + 1}]`).join('');
   const fc = parts.join(';') + `;${labels}amix=inputs=${parts.length}:normalize=0:duration=longest,afade=t=out:st=${(total - 1.2).toFixed(2)}:d=1.2,alimiter=limit=0.95[a]`;
   execFileSync('ffmpeg', ['-y', '-v', 'error', ...inputs, '-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-t', String(total), out], { stdio: 'inherit' });
-  fs.rmSync(silent); fs.rmSync(bed, { force: true });
+  if (opt('stems')) console.log('stems kept:', silent, bed); else { fs.rmSync(silent); fs.rmSync(bed, { force: true }); }
 }
 console.log('done ->', out);

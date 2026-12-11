@@ -401,7 +401,7 @@ B.end = (sc, root, t0, t1) => {
   if (sc.line) { const l = h(`<div class="endline" style="top:${y}px">${richText(sc.line).replace('class="y"', 'style="color:var(--yellow)"')}</div>`); root.appendChild(l); enter(l, t0 + .5); y += 130; }
   const site = h(`<div class="endsite" style="top:${y}px"><span>${svg('globe')}${DATA.brand.website}</span></div>`); root.appendChild(site); pop(site, t0 + .8); y += 140;
   if (DATA.brand.instagram) {
-    const lb = h(`<div class="endline" style="top:${y + 10}px;font-size:42px;color:#cfe0ff">برای قسمت‌های بعد، ما رو دنبال کنید</div>`); root.appendChild(lb); enter(lb, t0 + .9);
+    const lb = h(`<div class="endline" style="top:${y + 10}px;font-size:42px;color:#cfe0ff">${sc.followLine || 'برای قسمت‌های بعد، ما رو دنبال کنید'}</div>`); root.appendChild(lb); enter(lb, t0 + .9);
     const ig = h(`<div class="endsite" style="top:${y + 85}px"><span>${svg('insta')}@${DATA.brand.instagram}</span></div>`); root.appendChild(ig); pop(ig, t0 + 1.1);
   }
 };
@@ -440,5 +440,6 @@ window.build = function (data) {
 };
 </script>
 <script src="presenter.js"></script>
+<script src="atlas.js"></script>
 </body>
 </html>
