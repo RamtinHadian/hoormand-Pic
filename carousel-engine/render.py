@@ -120,7 +120,11 @@ def build(post):
       <h2 class="next">{rich(c["teaser"])}</h2>
       <div class="pillbtn">فالو کن که از دستت نره</div>
       <div class="acts"><span>ذخیره کن</span><span>بفرست برای همکارت</span></div>
-      <div class="contact"><b>@hoormandcrm</b></div>'''))
+      <div class="contact">
+        <div class="row"><b>@hoormandcrm</b><b>hoormandapp.ir</b></div>
+        <img class="mark" src="file://{HERE}/contact-mark.png">
+        <div class="ext">داخلی ۵۰۰</div>
+      </div>'''))
 
     body = ""
     for k, (dark, inner) in enumerate(slides, 1):

@@ -60,7 +60,7 @@ body{position:relative;overflow:hidden;font-family:V;background:#f3f7fd}
 .pillbtn{align-self:flex-start;margin-top:30px;background:#fff;color:#1454a3;font-weight:900;font-size:34px;padding:16px 36px;border-radius:999px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
 .acts{display:flex;gap:18px;margin-top:26px}
 .acts span{font-size:30px;font-weight:700;padding:12px 26px;border-radius:999px;border:2px solid rgba(255,255,255,.6)}
-.contact{margin-top:auto;margin-bottom:60px;align-self:center;padding:18px 48px;border-radius:999px;text-align:center;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);font-size:44px;direction:ltr}
+.contact{margin-top:auto;margin-bottom:40px;padding:26px 34px;border-radius:36px;text-align:center;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3)}
 .contact .row{display:flex;justify-content:space-between;font-size:34px;direction:ltr}
 .mark{display:block;margin:16px auto 0;height:96px}
 .ext{font-size:30px;font-weight:700;color:#d6e6ff;margin-top:8px}

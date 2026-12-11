@@ -19,7 +19,7 @@ Fonts (Vazirmatn), the white logo and the phone-number image (`contact-mark.png`
 3. turn: «حالا هورمند همین کار رو برات انجام می‌ده» + real screenshot
 4. how: three things Hoormand does + a cropped real screenshot
 5. result: what changes for the business (3 ticks)
-6. cta: teaser of the NEXT post (keeps people following) + save/share/follow + @hoormandcrm only. NO website, NO phone number, NO extension anywhere in slides or captions (owner's rule).
+6. cta: teaser of the NEXT post (keeps people following) + save/share/follow + page, site, phone image and داخلی ۵۰۰ ON THE SLIDE. Captions must NOT contain the website, phone number or extension (owner's rule).
 
 No comment-for-DM or checklist offers (owner's rule).
 
