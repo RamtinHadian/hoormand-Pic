@@ -23,6 +23,8 @@ Fonts (Vazirmatn), the white logo and the phone-number image (`contact-mark.png`
 
 No comment-for-DM or checklist offers (owner's rule).
 
+AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer AI analysis, AI funnel analysis, sales coaching, scorecard, sales analysis, automatic sales analysis, AI minutes from text/voice, call-recording to text, smart support answer, AI access, togpt connection, smart Instagram Direct). Never teach or mention outside AI tools such as ChatGPT. For AI posts slides 1–2 teach how to use or read that Hoormand AI feature, slides 3–5 show it with real screens.
+
 ## Post JSON
 
 See `example-post.json`. Fields:
