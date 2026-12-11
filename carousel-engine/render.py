@@ -74,7 +74,7 @@ def build(post):
     # 2 rule
     r = S["rule"]
     cards = "".join(f'<div class="card glass"><div class="badge">{fa(i+1)}</div><div><b>{rich(c["h"])}</b><p>{rich(c["t"])}</p></div></div>' for i, c in enumerate(r["cards"]))
-    sl.append(f'''<div class="pill">قانون {num}</div>
+    sl.append(f'''<div class="pill">{"قانون" if post["type"] != "ai" else "آموزش"} {num}</div>
       <h1 class="mid">{rich(r["title"])}</h1>
       <div class="cards">{cards}</div>''')
     # 3 turn to hoormand
@@ -131,7 +131,7 @@ def build(post):
     return f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{css}</style></head><body style="width:{TW}px;height:{H}px">{body}{wave}</body></html>', n
 
 def main():
-    post = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]
+    post = json.load(open(sys.argv[1], encoding="utf-8")); out = os.path.abspath(sys.argv[2])
     os.makedirs(out, exist_ok=True)
     doc, n = build(post)
     hp = os.path.join(out, "_canvas.html"); open(hp, "w", encoding="utf-8").write(doc)
@@ -142,6 +142,9 @@ def main():
     im = Image.open(png).convert("RGB").crop((0, 0, W*n, H))
     for k in range(n):
         im.crop((k*W, 0, (k+1)*W, H)).save(os.path.join(out, f"slide-{k+1:02d}.jpg"), quality=90)
+    for f in ("_canvas.html", "_canvas.png"):
+        try: os.remove(os.path.join(out, f))
+        except OSError: pass
     print("ok", n)
 
 if __name__ == "__main__":
