@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""Hoormand carousel engine: one fixed template for every post.
+"""Hoormand carousel engine: one fixed template for every post (blue brand, poster style).
 Usage: python3 render.py post.json OUT_DIR
-post.json fills the template; the look never changes between posts."""
-import json, sys, os, subprocess, tempfile, html, re
+post.json only fills the template; the look never changes between posts."""
+import json, sys, os, subprocess, tempfile, html, re, math
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 W, H = 1080, 1350
+N = 6
 FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
 def fa(n): return str(n).translate(FA)
 
 def rich(t):
-    """escape text, then <g>..</g> = green accent"""
+    """escape, then <g>..</g> = blue accent, <o>..</o> = word inside the hand-drawn oval, <br> = line break"""
     t = html.escape(t)
-    return t.replace("&lt;g&gt;", '<span class="g">').replace("&lt;/g&gt;", "</span>").replace("&lt;br&gt;", "<br>")
+    for a, b in (("&lt;g&gt;", '<span class="g">'), ("&lt;/g&gt;", "</span>"),
+                 ("&lt;o&gt;", '<span class="oval">'), ("&lt;/o&gt;", '<svg class="ov" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M12 44C10 18 70 6 112 8c48 2 82 14 80 34-2 24-58 34-104 32C40 72 6 62 14 40"/></svg></span>'),
+                 ("&lt;br&gt;", "<br>")):
+        t = t.replace(a, b)
+    return t
 
 ICONS = {
  "bell": '<path d="M60 18c-17 0-28 13-28 30v18l-8 12h72l-8-12V48c0-17-11-30-28-30z"/><path d="M50 86a10 10 0 0 0 20 0"/>',
@@ -36,116 +41,122 @@ ICONS = {
  "mic": '<rect x="44" y="14" width="32" height="56" rx="16"/><path d="M30 56a30 30 0 0 0 60 0M60 86v18M44 104h32"/>',
 }
 
-def icon(name, size=300):
+def icon(name, size=250, color="#fff"):
     p = ICONS.get(name, ICONS["target"])
-    return (f'<svg class="ico" width="{size}" height="{size}" viewBox="0 0 120 120" fill="none" '
-            f'stroke="url(#ig)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'
-            '<defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef5c0"/>'
-            f'<stop offset="1" stop-color="#6aa0ff"/></linearGradient></defs>{p}</svg>')
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 120 120" fill="none" stroke="{color}" '
+            f'stroke-width="6" stroke-linecap="round" stroke-linejoin="round">{p}</svg>')
 
 def shot(src, crop=None):
-    path = os.path.join(REPO, src)
-    im = Image.open(path).convert("RGB")
+    im = Image.open(os.path.join(REPO, src)).convert("RGB")
     if crop: im = im.crop(tuple(crop))
     out = os.path.join(tempfile.gettempdir(), "hm_" + re.sub(r"\W", "_", src) + ("_" + "_".join(map(str, crop)) if crop else "") + ".jpg")
     im.save(out, quality=92)
     return "file://" + out
 
-ARROW = '<svg width="58" height="26" viewBox="0 0 52 26" fill="none" stroke="#3ddc97" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13H48M38 3L50 13L38 23"/></svg>'
+# glossy 3D arrow (the poster-style pointer)
+ARROW3D = '''<svg class="arr3d" viewBox="0 0 220 220"><defs>
+<linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc8ff"/><stop offset=".45" stop-color="#2f7cf0"/><stop offset="1" stop-color="#0b2f74"/></linearGradient>
+<linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<path d="M30 30L190 96l-62 20 52 52-26 26-52-52-20 62z" fill="url(#a1)"/>
+<path d="M30 30L190 96l-62 20-8-10 44-12L40 40z" fill="url(#a2)" opacity=".7"/></svg>'''
 
-def chrome_bits(k, n, swipe=True):
-    s = f'<img class="logo" src="file://{REPO}/logo/hoormand-logo-white.png">'
-    s += f'<div class="count glass">{fa(k)} / {fa(n)}</div>'
-    if swipe and k < n:
-        s += f'<div class="swipe glass"><span>ورق بزنید</span>{ARROW}</div>'
+SWIPE = '<svg width="54" height="24" viewBox="0 0 52 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13H48M38 3L50 13L38 23"/></svg>'
+
+def frame(k, dark):
+    logo = "hoormand-logo-white.png" if dark else "hoormand-logo.png"
+    s = f'<img class="logo" src="file://{REPO}/logo/{logo}">'
+    s += f'<div class="count">{fa(k)} / {fa(N)}</div>'
+    if k < N:
+        s += f'<div class="swipe"><span>ورق بزنید</span>{SWIPE}</div>'
     return s
 
 def build(post):
-    S = post["slides"]; n = 6
-    kind = "هوش مصنوعی" if post["type"] == "ai" else "قانون فروش"
+    S = post["slides"]
+    ai = post["type"] == "ai"
+    kind = "آموزش هوش مصنوعی هورمند" if ai else "قانون فروش"
     num = fa(post["number"])
-    sl = []
-    # 1 hook
+    slides = []  # (dark?, html)
+
     h = S["hook"]
-    sl.append(f'''<div class="pill">{kind} · شمارهٔ {num}</div>
-      <h1 class="big">{rich(h["title"])}</h1>
-      <p class="sub">{rich(h["sub"])}</p>
-      <div class="orb">{icon(post.get("icon","target"))}</div>''')
-    # 2 rule
+    slides.append((True, f'''
+      <div class="kicker">{kind} · شمارهٔ {num}</div>
+      <h1 class="hero">{rich(h["title"])}</h1>
+      <p class="lead">{rich(h["sub"])}</p>
+      <div class="medal">{icon(post.get("icon","target"))}</div>
+      {ARROW3D}'''))
+
     r = S["rule"]
-    cards = "".join(f'<div class="card glass"><div class="badge">{fa(i+1)}</div><div><b>{rich(c["h"])}</b><p>{rich(c["t"])}</p></div></div>' for i, c in enumerate(r["cards"]))
-    sl.append(f'''<div class="pill">{"قانون" if post["type"] != "ai" else "آموزش"} {num}</div>
-      <h1 class="mid">{rich(r["title"])}</h1>
-      <div class="cards">{cards}</div>''')
-    # 3 turn to hoormand
+    items = "".join(f'<li><b>{rich(c["h"])}</b><span>{rich(c["t"])}</span></li>' for c in r["cards"])
+    slides.append((False, f'''
+      <div class="script">{"چطور؟" if ai else "قانون"}</div>
+      <h2 class="title">{rich(r["title"])}</h2>
+      <div class="bluecard"><ul>{items}</ul></div>'''))
+
     t = S["turn"]
-    sl.append(f'''<div class="pill">حالا نوبت هورمنده</div>
-      <h1 class="mid">{rich(t["title"])}</h1>
-      <p class="sub">{rich(t["sub"])}</p>
-      <div class="shotwrap"><img class="shot" src="{shot(t["shot"], t.get("crop"))}"></div>''')
-    # 4 how
+    slides.append((False, f'''
+      <div class="script">راه‌حل</div>
+      <h2 class="title">{rich(t["title"])}</h2>
+      <p class="body">{rich(t["sub"])}</p>
+      <div class="frame"><img src="{shot(t["shot"], t.get("crop"))}"></div>'''))
+
     w = S["how"]
-    steps = "".join(f'<div class="step glass"><div class="badge">{fa(i+1)}</div><p>{rich(x)}</p></div>' for i, x in enumerate(w["steps"]))
-    sl.append(f'''<div class="pill">هورمند چطور انجامش می‌ده</div>
-      <h1 class="mid">{rich(w["title"])}</h1>
-      <div class="shotwrap small"><img class="shot" src="{shot(w["shot"], w.get("crop"))}"></div>
-      <div class="cards">{steps}</div>''')
-    # 5 result
+    steps = "".join(f'<li><i>{fa(i+1)}</i><span>{rich(x)}</span></li>' for i, x in enumerate(w["steps"]))
+    slides.append((False, f'''
+      <div class="script">هورمند</div>
+      <h2 class="title">{rich(w["title"])}</h2>
+      <div class="frame small"><img src="{shot(w["shot"], w.get("crop"))}"></div>
+      <div class="bluecard steps"><ul>{steps}</ul></div>'''))
+
     z = S["result"]
-    pts = "".join(f'<div class="card glass"><div class="tick">✓</div><p>{rich(x)}</p></div>' for x in z["points"])
-    sl.append(f'''<div class="pill">نتیجه</div>
-      <h1 class="big2">{rich(z["title"])}</h1>
-      <div class="cards">{pts}</div>''')
-    # 6 cta
+    lines = "".join(f'<div class="rline"><span class="tick">✓</span>{rich(x)}</div>' for x in z["points"])
+    slides.append((False, f'''
+      <div class="script">نتیجه</div>
+      <h2 class="title big">{rich(z["title"])}</h2>
+      <div class="rlines">{lines}</div>'''))
+
     c = S["cta"]
-    sl.append(f'''<div class="pill">پست بعدی</div>
-      <div class="teaser glass"><b>{rich(c["teaser"])}</b><p>فالو کن که قانون بعدی از دستت نره</p></div>
-      <div class="acts">
-        <div class="act glass"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg><span>ذخیره کنید</span></div>
-        <div class="act glass"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>بفرستید</span></div>
-        <div class="act glass"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"/></svg><span>فالو کنید</span></div>
-      </div>
-      <p class="ask">{rich(c.get("line", "هر روز یه قانون تازه. فردا هم همین‌جا."))}</p>
-      <div class="contact glass">
-        <div class="row"><b>@hoormandcrm</b><span>hoormandapp.ir</span></div>
+    slides.append((True, f'''
+      <div class="kicker">پست بعدی</div>
+      <h2 class="next">{rich(c["teaser"])}</h2>
+      <div class="pillbtn">فالو کن که از دستت نره</div>
+      <div class="acts"><span>ذخیره کن</span><span>بفرست برای همکارت</span></div>
+      <div class="contact">
+        <div class="row"><b>@hoormandcrm</b><b>hoormandapp.ir</b></div>
         <img class="mark" src="file://{HERE}/contact-mark.png">
         <div class="ext">داخلی ۵۰۰</div>
-      </div>''')
+      </div>'''))
+
     body = ""
-    for k, inner in enumerate(sl, 1):
-        glow = "top" if k % 2 else "bot"
-        body += f'<section class="s {glow}" style="left:{(k-1)*W}px">{chrome_bits(k, n)}<div class="content">{inner}</div></section>'
-    # one continuous wave across all slides
-    TW = W * n
-    pts1, pts2 = [], []
-    import math
-    for x in range(0, TW + 1, 20):
-        pts1.append(f"{x},{1215 + 38*math.sin(x/260) + 14*math.sin(x/97)}")
-        pts2.append(f"{x},{1245 + 30*math.sin(x/300 + 1.3)}")
+    for k, (dark, inner) in enumerate(slides, 1):
+        cls = "s dark" if dark else "s light"
+        body += f'<section class="{cls}" style="left:{(k-1)*W}px">{frame(k, dark)}<div class="content">{inner}</div></section>'
+
+    # one filled wave band running across all slides (links them when swiping)
+    TW = W * N
+    top = [f"{x},{1180 + 34*math.sin(x/300) + 16*math.sin(x/110)}" for x in range(0, TW + 1, 20)]
+    top2 = [f"{x},{1215 + 26*math.sin(x/260 + 1.7)}" for x in range(0, TW + 1, 20)]
     wave = f'''<svg class="wave" width="{TW}" height="{H}" viewBox="0 0 {TW} {H}">
-      <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#5b8def"/></linearGradient>
-      <filter id="gl" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <polyline points="{' '.join(pts1)}" fill="none" stroke="url(#wg)" stroke-width="6" filter="url(#gl)"/>
-      <polyline points="{' '.join(pts2)}" fill="none" stroke="url(#wg)" stroke-width="2" opacity=".45"/></svg>'''
+      <defs><linearGradient id="wb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f7cf0"/><stop offset="1" stop-color="#0d3d86"/></linearGradient></defs>
+      <polygon points="0,{H} {' '.join(top)} {TW},{H}" fill="#7fb2ff" opacity=".55"/>
+      <polygon points="0,{H} {' '.join(top2)} {TW},{H}" fill="url(#wb)"/></svg>'''
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read().replace("{{HERE}}", HERE)
-    return f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{css}</style></head><body style="width:{TW}px;height:{H}px">{body}{wave}</body></html>', n
+    return f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{css}</style></head><body style="width:{TW}px;height:{H}px">{body}{wave}</body></html>'
 
 def main():
-    post = json.load(open(sys.argv[1], encoding="utf-8")); out = os.path.abspath(sys.argv[2])
-    os.makedirs(out, exist_ok=True)
-    doc, n = build(post)
-    hp = os.path.join(out, "_canvas.html"); open(hp, "w", encoding="utf-8").write(doc)
+    post = json.load(open(sys.argv[1], encoding="utf-8"))
+    out = os.path.abspath(sys.argv[2]); os.makedirs(out, exist_ok=True)
+    hp = os.path.join(out, "_canvas.html"); open(hp, "w", encoding="utf-8").write(build(post))
     png = os.path.join(out, "_canvas.png")
     subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-                    "--force-device-scale-factor=1", f"--window-size={W*n},{H+300}", "--virtual-time-budget=4000",
+                    "--force-device-scale-factor=1", f"--window-size={W*N},{H+300}", "--virtual-time-budget=4000",
                     f"--screenshot={png}", "file://" + hp], check=True, capture_output=True)
-    im = Image.open(png).convert("RGB").crop((0, 0, W*n, H))
-    for k in range(n):
+    im = Image.open(png).convert("RGB").crop((0, 0, W*N, H))
+    for k in range(N):
         im.crop((k*W, 0, (k+1)*W, H)).save(os.path.join(out, f"slide-{k+1:02d}.jpg"), quality=90)
-    for f in ("_canvas.html", "_canvas.png"):
-        try: os.remove(os.path.join(out, f))
+    for f in (hp, png):
+        try: os.remove(f)
         except OSError: pass
-    print("ok", n)
+    print("ok", N)
 
 if __name__ == "__main__":
     main()
