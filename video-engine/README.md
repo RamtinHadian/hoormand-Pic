@@ -11,6 +11,8 @@ The style is taken from a reference reel (frames: `style/reference-frames.jpg`):
 
 ## The rule
 
+**Clear words (Ramtin's rule for ALL content: posts, stories, reels covers, clip overlays and captions on screen).** Every line on an image or video must be understood by a stranger in two seconds, read alone, without the post caption. Say plainly who does what and what they get. Name the real thing («درصد احتمال خرید»، «پیش‌فاکتور»، «تماس بعدی»), never a vague word, riddle or metaphor that needs explaining. Bad: «همه یه‌جور نیستن، عدد دارن!» (what number?). Good: «کدوم مشتری الان می‌خره؟». Reread every on-screen line before rendering and rewrite any that a stranger would not get at once.
+
 **Whenever a clip says what Hoormand does, the real app screens from this repo must be on screen.**
 
 - `catalog.json` maps every feature (letters, files, tasks, CRM, AI, reports …) to its screenshots in `../v1.53.2/ocean/`, with a zoom point for each one.
