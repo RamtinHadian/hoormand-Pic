@@ -147,9 +147,9 @@ def build(post):
     body = ""
     for k, html_ in enumerate(inner, 1):
         glow_y = 1080 if k in (1, 5) else 1150
-        foot = (f'<div class="foot"><div class="ig">@hoormandcrm</div>'
-                + (f'<div class="nx">ورق بزن<i>{PLAY}</i></div>' if k < N else f'<div class="count">{fa(k)} / {fa(N)}</div>')
-                + '</div>')
+        foot = ('<div class="foot">'
+                + (f'<div class="nx"><i>{PLAY}</i>ورق بزن</div>' if k < N else f'<div class="count">{fa(k)} / {fa(N)}</div>')
+                + '<div class="ig">@hoormandcrm</div></div>')
         body += (f'<section class="s" style="left:{(k-1)*W}px"><div class="dots"></div>'
                  f'<div class="glow" style="top:{glow_y}px"></div>{top(meta)}<div class="content">{html_}</div>{foot}</section>')
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read().replace("{{HERE}}", HERE)
