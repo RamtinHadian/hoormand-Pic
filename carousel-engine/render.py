@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hoormand carousel engine: one fixed template for every post (blue brand, poster style).
+"""Hoormand carousel engine: one fixed template for every post («hook» look of the reels covers: black or off-white + lime).
 Usage: python3 render.py post.json OUT_DIR
 post.json only fills the template; the look never changes between posts."""
 import json, sys, os, subprocess, tempfile, html, re, math
@@ -14,13 +14,17 @@ FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 def fa(n): return str(n).translate(FA)
 
 def rich(t):
-    """escape, then <g>..</g> = blue accent, <o>..</o> = word inside the hand-drawn oval, <br> = line break"""
+    """escape, then: <g>..</g> = lime accent, <o>..</o> = the big lime word, <s>..</s> = grey struck-out word,
+    <b>..</b> = bold, <em>..</em> = lime marker (stamps), <br> = line break"""
     t = html.escape(t)
-    for a, b in (("&lt;g&gt;", '<span class="g">'), ("&lt;/g&gt;", "</span>"),
-                 ("&lt;o&gt;", '<span class="oval">'), ("&lt;/o&gt;", '<svg class="ov" viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M12 44C10 18 70 6 112 8c48 2 82 14 80 34-2 24-58 34-104 32C40 72 6 62 14 40"/></svg></span>'),
-                 ("&lt;br&gt;", "<br>")):
-        t = t.replace(a, b)
+    for a, b in (("g", '<span class="g">'), ("/g", "</span>"), ("o", '<span class="big">'), ("/o", "</span>"),
+                 ("s", '<span class="strike">'), ("/s", "</span>"), ("b", "<b>"), ("/b", "</b>"),
+                 ("em", "<em>"), ("/em", "</em>"), ("br", "<br>")):
+        t = t.replace(f"&lt;{a}&gt;", b)
     return t
+
+def plain(t):
+    return re.sub(r"<[^>]+>", " ", t).replace("  ", " ").strip()
 
 ICONS = {
  "bell": '<path d="M60 18c-17 0-28 13-28 30v18l-8 12h72l-8-12V48c0-17-11-30-28-30z"/><path d="M50 86a10 10 0 0 0 20 0"/>',
@@ -53,94 +57,104 @@ def shot(src, crop=None):
     im.save(out, quality=92)
     return "file://" + out
 
-# glossy 3D arrow (the poster-style pointer)
-ARROW3D = '''<svg class="arr3d" viewBox="0 0 220 220"><defs>
-<linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc8ff"/><stop offset=".45" stop-color="#2f7cf0"/><stop offset="1" stop-color="#0b2f74"/></linearGradient>
-<linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-<path d="M30 30L190 96l-62 20 52 52-26 26-52-52-20 62z" fill="url(#a1)"/>
-<path d="M30 30L190 96l-62 20-8-10 44-12L40 40z" fill="url(#a2)" opacity=".7"/></svg>'''
+ARROW3D = ""  # kept for old imports; the hook look has no 3D arrow
 
-SWIPE = '<svg width="54" height="24" viewBox="0 0 52 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13H48M38 3L50 13L38 23"/></svg>'
+PLAY = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M15 5L7 12l8 7" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
-def frame(k, dark):
-    logo = "hoormand-logo-white.png" if dark else "hoormand-logo.png"
-    s = f'<img class="logo" src="file://{REPO}/logo/{logo}">'
-    s += f'<div class="count">{fa(k)} / {fa(N)}</div>'
-    if k < N:
-        s += f'<div class="swipe"><span>ورق بزنید</span>{SWIPE}</div>'
-    return s
+def theme(post):
+    """dark (black) or light (off-white); default: sales posts light, AI posts dark, so the grid alternates"""
+    return post.get("theme") or ("dark" if post["type"] == "ai" else "light")
 
-def build(post):
+def kind_of(post):
+    return "هوش مصنوعی هورمند" if post["type"] == "ai" else "قانون فروش"
+
+def top(meta):
+    return (f'<div class="top"><div class="logo"><i><img src="file://{REPO}/video-engine/assets/logo-mark.png"></i>'
+            f'<b>HOORMAND</b></div><div class="meta">{meta}</div></div>')
+
+def evidence(post):
+    """the glass card with bars on the cover: hook.card, or built from result.points"""
+    S = post["slides"]
+    c = S["hook"].get("card")
+    if not c:
+        pts = S["result"]["points"]
+        c = {"title": plain(S["result"]["title"]),
+             "bars": [[f"{fa(i+1)}.", i + 2, i == len(pts) - 1, p] for i, p in enumerate(pts)]}
+    bars = c["bars"]; mx = max(b[1] for b in bars) or 1
+    rows = "".join(
+        f'<div class="row{" w" if b[2] else ""}"><div class="l">{rich(b[0])}</div>'
+        f'<div class="b" style="width:{int(45 + 55 * b[1] / mx)}%">{rich(b[3]) if len(b) > 3 and b[3] else fa(b[1])}</div></div>'
+        for b in bars)
+    stamp = f'<div class="stamp">{rich(c["stamp"])}</div>' if c.get("stamp") else ""
+    return f'<div class="card">{stamp}<h3>{rich(c["title"])}</h3>{rows}</div>'
+
+def slides_html(post):
     S = post["slides"]
     ai = post["type"] == "ai"
-    kind = "آموزش هوش مصنوعی هورمند" if ai else "قانون فروش"
     num = fa(post["number"])
-    slides = []  # (dark?, html)
+    meta = f"{kind_of(post)} · شمارهٔ {num}"
+    out = []
 
     h = S["hook"]
-    slides.append((True, f'''
-      <div class="kicker">{kind} · شمارهٔ {num}</div>
+    kick = f'<div class="kicker"><span></span>{rich(h["kicker"])}</div>' if h.get("kicker") else ""
+    out.append(f'''{kick}
       <h1 class="hero">{rich(h["title"])}</h1>
       <p class="lead">{rich(h["sub"])}</p>
-      <div class="medal">{icon(post.get("icon","target"))}</div>
-      {ARROW3D}'''))
+      {evidence(post)}''')
 
     r = S["rule"]
-    items = "".join(f'<li><b>{rich(c["h"])}</b><span>{rich(c["t"])}</span></li>' for c in r["cards"])
-    slides.append((False, f'''
-      <div class="script">{"چطور؟" if ai else "قانون"}</div>
+    cls = ["bad", "good", "ex"]
+    items = "".join(f'<div class="lesson {cls[i] if i < 3 else ""}"><b>{rich(c["h"])}</b><p>{rich(c["t"])}</p></div>'
+                    for i, c in enumerate(r["cards"]))
+    out.append(f'''<div class="label"><span></span>{"چطور بخونیش؟" if ai else "قانون"}</div>
       <h2 class="title">{rich(r["title"])}</h2>
-      <div class="bluecard"><ul>{items}</ul></div>'''))
+      <div class="lessons">{items}</div>''')
 
     t = S["turn"]
-    slides.append((False, f'''
-      <div class="script">راه‌حل</div>
+    out.append(f'''<div class="label"><span></span>توی هورمند</div>
       <h2 class="title">{rich(t["title"])}</h2>
-      <p class="body">{rich(t["sub"])}</p>
-      <div class="frame"><img src="{shot(t["shot"], t.get("crop"))}"></div>'''))
+      <p class="sub">{rich(t["sub"])}</p>
+      <div class="shot"><div class="stamp"><em>هورمند</em></div><img src="{shot(t["shot"], t.get("crop"))}"></div>''')
 
     w = S["how"]
-    steps = "".join(f'<li><i>{fa(i+1)}</i><span>{rich(x)}</span></li>' for i, x in enumerate(w["steps"]))
-    slides.append((False, f'''
-      <div class="script">هورمند</div>
+    steps = "".join(f'<div class="step"><i>{fa(i+1)}</i><span>{rich(x)}</span></div>' for i, x in enumerate(w["steps"]))
+    out.append(f'''<div class="label"><span></span>چطور کار می‌کنه</div>
       <h2 class="title">{rich(w["title"])}</h2>
-      <div class="frame small"><img src="{shot(w["shot"], w.get("crop"))}"></div>
-      <div class="bluecard steps"><ul>{steps}</ul></div>'''))
+      <div class="shot small"><img src="{shot(w["shot"], w.get("crop"))}"></div>
+      <div class="steps">{steps}</div>''')
 
     z = S["result"]
-    lines = "".join(f'<div class="rline"><span class="tick">✓</span>{rich(x)}</div>' for x in z["points"])
-    slides.append((False, f'''
-      <div class="script">نتیجه</div>
-      <h2 class="title big">{rich(z["title"])}</h2>
-      <div class="rlines">{lines}</div>'''))
+    pts = "".join(f'<div class="win{" w" if i == len(z["points"])-1 else ""}"><i>✓</i><span>{rich(p)}</span></div>'
+                  for i, p in enumerate(z["points"]))
+    out.append(f'''<div class="label"><span></span>نتیجه</div>
+      <h2 class="title big2">{rich(z["title"])}</h2>
+      <div class="wins">{pts}</div>''')
 
     c = S["cta"]
-    slides.append((True, f'''
-      <div class="kicker">پست بعدی</div>
+    out.append(f'''<div class="kicker"><span></span>پست بعدی…</div>
       <h2 class="next">{rich(c["teaser"])}</h2>
-      <div class="pillbtn">فالو کن که از دستت نره</div>
+      <div class="pill">فالو کن که از دستت نره</div>
       <div class="acts"><span>ذخیره کن</span><span>بفرست برای همکارت</span></div>
       <div class="contact">
-        <div class="row"><b>@hoormandcrm</b><b>hoormandapp.ir</b></div>
+        <div class="rw"><b>@hoormandcrm</b><b>hoormandapp.ir</b></div>
         <img class="mark" src="file://{HERE}/contact-mark.png">
         <div class="ext">داخلی ۵۰۰</div>
-      </div>'''))
+      </div>''')
+    return meta, out
 
+def build(post):
+    meta, inner = slides_html(post)
     body = ""
-    for k, (dark, inner) in enumerate(slides, 1):
-        cls = "s dark" if dark else "s light"
-        body += f'<section class="{cls}" style="left:{(k-1)*W}px">{frame(k, dark)}<div class="content">{inner}</div></section>'
-
-    # one filled wave band running across all slides (links them when swiping)
-    TW = W * N
-    top = [f"{x},{1180 + 34*math.sin(x/300) + 16*math.sin(x/110)}" for x in range(0, TW + 1, 20)]
-    top2 = [f"{x},{1215 + 26*math.sin(x/260 + 1.7)}" for x in range(0, TW + 1, 20)]
-    wave = f'''<svg class="wave" width="{TW}" height="{H}" viewBox="0 0 {TW} {H}">
-      <defs><linearGradient id="wb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f7cf0"/><stop offset="1" stop-color="#0d3d86"/></linearGradient></defs>
-      <polygon points="0,{H} {' '.join(top)} {TW},{H}" fill="#7fb2ff" opacity=".55"/>
-      <polygon points="0,{H} {' '.join(top2)} {TW},{H}" fill="url(#wb)"/></svg>'''
+    for k, html_ in enumerate(inner, 1):
+        glow_y = 1080 if k in (1, 5) else 1150
+        foot = (f'<div class="foot"><div class="ig">@hoormandcrm</div>'
+                + (f'<div class="nx">ورق بزن<i>{PLAY}</i></div>' if k < N else f'<div class="count">{fa(k)} / {fa(N)}</div>')
+                + '</div>')
+        body += (f'<section class="s" style="left:{(k-1)*W}px"><div class="dots"></div>'
+                 f'<div class="glow" style="top:{glow_y}px"></div>{top(meta)}<div class="content">{html_}</div>{foot}</section>')
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read().replace("{{HERE}}", HERE)
-    return f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{css}</style></head><body style="width:{TW}px;height:{H}px">{body}{wave}</body></html>'
+    return (f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{css}</style></head>'
+            f'<body class="{theme(post)}" style="width:{W*N}px;height:{H}px">{body}</body></html>')
 
 def main():
     post = json.load(open(sys.argv[1], encoding="utf-8"))

@@ -14,7 +14,7 @@ Fonts (Vazirmatn), the white logo and the phone-number image (`contact-mark.png`
 
 ## Slide order (fixed, 6 slides)
 
-1. hook: the sales rule or AI lesson as a bold headline + one sub line + icon
+1. hook: the sales rule or AI lesson as a bold headline (struck word + big lime word) + one sub line + evidence card with bars and a stamp
 2. rule: the rule explained in 3 cards (common mistake / right way / example)
 3. turn: «حالا هورمند همین کار رو برات انجام می‌ده» + real screenshot
 4. how: three things Hoormand does + a cropped real screenshot
@@ -30,10 +30,15 @@ AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer
 See `example-post.json`. Fields:
 
 - `number`: scenario number (1–500), `type`: `sales` or `ai`
+- `theme` (optional): `light` (off-white) or `dark` (black). Default: sales posts light, AI posts dark, so the profile grid alternates like the reels covers
 - `icon`: one of bell, phone, chart, funnel, users, box, doc, calendar, gift, shield, money, chat, ai, target, lock, mic
-- text fields accept `<g>…</g>` for the blue accent, `<o>…</o>` for ONE short word inside the hand-drawn oval (hook title only) and `<br>` for a line break
-- look: blue brand poster style (cover slide and last slide dark blue, slides 2–5 light with a blue card), a small blue label word above each light-slide title is added by the engine; all text uses Vazirmatn only; do NOT start rule.title with «قانون» or turn.title with «حالا»
-- `hook.title` max ~6 words per line, 2 lines; `hook.sub` max ~20 words
+- look (Ramtin's choice, Dec 2026): the «hook» look of the reels covers (video-engine/cover-hook.html): black or off-white background, lime accents, HOORMAND logo at the top, a big bold headline with a grey struck-out word and a big lime word, a glass card with bars where one lime bar wins, a tilted rubber stamp, a lime «ورق بزن» button and @hoormandcrm. All six slides and the three stories share it; all text uses Vazirmatn only
+- text fields accept `<g>…</g>` lime accent, `<o>…</o>` the big lime word, `<s>…</s>` a grey struck-out word, `<b>…</b>` bold, `<em>…</em>` lime marker (stamps) and `<br>`
+- `hook.title`: the reels-cover pattern, 2–3 short lines: «<s>wrong word</s> rest,<br><o>right word!</o>», e.g. «<s>حرف</s> نمی‌زنه،<br><o>می‌پرسه!</o>». The struck word and the lime word are the contrast of the lesson. Max ~3 words per line
+- `hook.kicker` (optional): a short lead-in above the headline, e.g. «فروشندهٔ خوب…»
+- `hook.sub`: max ~18 words; may use `<b>` for 2–3 key words; may end with 👇
+- `hook.card`: the evidence card on the cover: `title`, `stamp` (2–3 words, one inside `<em>`) and `bars`: 3–4 rows `[label, number, winner true/false, text in the bar]`; exactly one winner; label max 2 words, bar text max 4 words. Without it the engine builds the card from `result.points`
+- do NOT start rule.title with «قانون» or turn.title with «حالا»
 - `rule.title` short; `rule.cards`: exactly 3, each `t` max ~18 words
 - `turn.shot`, `how.shot`: path inside this repo (use `ocean/…`), optional `crop` [left, top, right, bottom] in source pixels
 - `how.steps`: exactly 3, each max ~10 words; `result.points`: exactly 3, each max ~9 words
