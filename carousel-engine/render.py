@@ -59,7 +59,7 @@ def shot(src, crop=None):
 
 ARROW3D = ""  # kept for old imports; the hook look has no 3D arrow
 
-PLAY = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M15 5L7 12l8 7" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+PLAY = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M9 5l8 7-8 7" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 def theme(post):
     """dark (black) or light (off-white); default: sales posts light, AI posts dark, so the grid alternates"""
