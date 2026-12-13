@@ -57,20 +57,66 @@ def shot(src, crop=None):
     im.save(out, quality=92)
     return "file://" + out
 
-ROBOT_DEFAULT = {"sales": {"cover": "point-surprised", "result": "cheer-love", "cta": "wave-wink"},
-                 "ai": {"cover": "point-happy", "result": "cheer-love", "cta": "wave-wink"}}
-ROBOT_FACES = ("normal", "happy", "wink", "surprised", "thinking", "sleepy", "love")
-ROBOT_POSES = ("cheer", "wave", "point", "open", "raise-left")
+# Hoormand robot: composed from parts (mascot/parts) so every post can use a different body pose, head tilt and face.
+ROBOT_POSES = {  # (left arm, right arm) rotation in degrees around the shoulders
+    "stand": (0, 0), "cheer": (-125, 125), "wave": (0, 130), "wave-left": (-130, 0), "point": (0, 90),
+    "point-left": (-90, 0), "open": (-30, 30), "wide": (-90, 90), "up-out": (-60, 130), "half-up": (-40, 100)}
+ROBOT_POOL = {  # what each spot may pick from, by post number, so the robot changes every day
+    "cover": (["point", "up-out", "half-up", "wave", "stand"], ["surprised", "happy", "star", "determined", "thinking", "normal"], False),
+    "result": (["cheer", "wide", "up-out", "open", "half-up"], ["love", "happy", "star", "wink"], True),
+    "cta": (["wave", "wave-left", "open", "cheer", "point"], ["wink", "happy", "love", "normal"], True)}
+
+def _robot_spec(post, spot):
+    import random
+    want = (post.get("robot") or {}).get(spot)
+    rnd = random.Random(int(post.get("number", 1)) * 31 + ["cover", "result", "cta"].index(spot))
+    poses, faces, can_flip = ROBOT_POOL[spot]
+    spec = {"pose": rnd.choice(poses), "face": rnd.choice(faces), "tilt": rnd.choice([-9, -5, 0, 5, 9]),
+            "lean": rnd.choice([-3, 0, 3]), "flip": can_flip and rnd.random() < 0.4}
+    if isinstance(want, dict): spec.update(want)
+    elif isinstance(want, str):  # "pose-face" or "face"
+        for f in sorted(json.load(open(os.path.join(REPO, "mascot", "parts", "parts.json")))["faces"], key=len, reverse=True):
+            if want == f or want.endswith("-" + f):
+                spec["face"] = f; rest = want[: -len(f)].rstrip("-")
+                if rest in ROBOT_POSES: spec["pose"] = rest
+                break
+    return spec
+
+def compose_robot(spec):
+    P = os.path.join(REPO, "mascot", "parts"); meta = json.load(open(os.path.join(P, "parts.json")))
+    face = spec["face"] if spec["face"] in meta["faces"] else "normal"
+    la, ra = ROBOT_POSES.get(spec["pose"], (0, 0))
+    key = f'{spec["pose"]}_{face}_{spec["tilt"]}_{spec["lean"]}_{int(bool(spec["flip"]))}'
+    out = os.path.join(tempfile.gettempdir(), f"hm_robot2_{key}.png")
+    if os.path.exists(out): return out
+    k = meta["scale"]; w, h = meta["size"]; pad = int(w * 0.75)
+    cv = lambda: Image.new("RGBA", (w + 2 * pad, h + pad), (0, 0, 0, 0))
+    def put(name):
+        c = cv(); c.alpha_composite(Image.open(os.path.join(P, name)).convert("RGBA"), (pad, pad)); return c
+    piv = lambda p: (p[0] * k + pad, p[1] * k + pad)
+    img = cv()
+    img.alpha_composite(put("arm-left.png").rotate(la, resample=Image.BICUBIC, center=piv(meta["left_pivot"])))
+    img.alpha_composite(put("arm-right.png").rotate(ra, resample=Image.BICUBIC, center=piv(meta["right_pivot"])))
+    img.alpha_composite(put("body.png"))
+    img.alpha_composite(put(f"head-{face}.png").rotate(spec["tilt"], resample=Image.BICUBIC, center=piv(meta["neck_pivot"])))
+    if spec["lean"]: img = img.rotate(spec["lean"], resample=Image.BICUBIC, center=(img.width / 2, img.height))
+    if spec["flip"]: img = img.transpose(Image.FLIP_LEFT_RIGHT)
+    import numpy as np, cv2
+    a = np.array(img)
+    al = cv2.erode(a[..., 3], np.ones((3, 3), np.uint8))          # trim the light fringe left by the old background
+    n, lab, st, _ = cv2.connectedComponentsWithStats((al > 40).astype(np.uint8), 8)
+    if n > 1:
+        keep = (lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8)
+        al = (al * cv2.dilate(keep, np.ones((3, 3), np.uint8))).astype(np.uint8)
+    rgb = a[..., :3].astype(np.int16)
+    light = (rgb.min(axis=2) > 200) & (al < 230)                   # darken near-white edge pixels a little
+    a[..., :3][light] = (rgb[light] * 0.85).astype(np.uint8)
+    a[..., 3] = al
+    img = Image.fromarray(a); img = img.crop(img.getbbox()); img.save(out)
+    return out
 
 def robot(post, spot, cls):
-    """Hoormand's assistant robot (mascot/hoormand-robot-<face>.png), cached small for rendering"""
-    face = (post.get("robot") or {}).get(spot) or ROBOT_DEFAULT["ai" if post["type"] == "ai" else "sales"][spot]
-    if not os.path.exists(os.path.join(REPO, "mascot", f"hoormand-robot-{face}.png")): face = "normal"
-    src = os.path.join(REPO, "mascot", f"hoormand-robot-{face}.png")
-    out = os.path.join(tempfile.gettempdir(), f"hm_robot_{face}.png")
-    if not os.path.exists(out):
-        im = Image.open(src); im.thumbnail((640, 1200)); im.save(out)
-    return f'<img class="robot {cls}" src="file://{out}">'
+    return f'<img class="robot {cls}" src="file://{compose_robot(_robot_spec(post, spot))}">'
 
 ROBOT_JS = """<script>
 /* fit each robot into the free space on the left so it never covers text */
