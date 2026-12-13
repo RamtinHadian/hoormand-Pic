@@ -57,14 +57,15 @@ def shot(src, crop=None):
     im.save(out, quality=92)
     return "file://" + out
 
-ROBOT_DEFAULT = {"sales": {"cover": "surprised", "result": "love", "cta": "wink"},
-                 "ai": {"cover": "happy", "result": "love", "cta": "wink"}}
+ROBOT_DEFAULT = {"sales": {"cover": "point-surprised", "result": "cheer-love", "cta": "wave-wink"},
+                 "ai": {"cover": "point-happy", "result": "cheer-love", "cta": "wave-wink"}}
 ROBOT_FACES = ("normal", "happy", "wink", "surprised", "thinking", "sleepy", "love")
+ROBOT_POSES = ("cheer", "wave", "point", "open", "raise-left")
 
 def robot(post, spot, cls):
     """Hoormand's assistant robot (mascot/hoormand-robot-<face>.png), cached small for rendering"""
     face = (post.get("robot") or {}).get(spot) or ROBOT_DEFAULT["ai" if post["type"] == "ai" else "sales"][spot]
-    if face not in ROBOT_FACES: face = "normal"
+    if not os.path.exists(os.path.join(REPO, "mascot", f"hoormand-robot-{face}.png")): face = "normal"
     src = os.path.join(REPO, "mascot", f"hoormand-robot-{face}.png")
     out = os.path.join(tempfile.gettempdir(), f"hm_robot_{face}.png")
     if not os.path.exists(out):
@@ -75,7 +76,7 @@ ROBOT_JS = """<script>
 /* fit each robot into the free space on the left so it never covers text */
 function fitRobots(){ document.querySelectorAll('.robot').forEach(function(rb){
   var host = rb.parentElement, sec = rb.closest('section'), hb = host.getBoundingClientRect();
-  var maxH = parseFloat(getComputedStyle(rb).height), w = maxH * 0.53, left = hb.left + 6, right = left + w;
+  var maxH = parseFloat(getComputedStyle(rb).height), w = maxH * (rb.naturalWidth / rb.naturalHeight || 0.53), left = hb.left + 6, right = left + w;
   var low = sec.getBoundingClientRect().top + 150;
   sec.querySelectorAll('.content > *').forEach(function(el){
     if (el.contains(rb) || el === host) return;

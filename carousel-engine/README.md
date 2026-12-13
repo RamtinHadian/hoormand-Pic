@@ -27,7 +27,7 @@ AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer
 
 ## Hoormand robot (Ramtin's rule: use it everywhere)
 
-The engine puts Hoormand's assistant robot (`mascot/hoormand-robot-<face>.png`) on the cover (standing on the evidence card), the result slide and the last slide, and the stories that reuse them. It shrinks itself to the free space and never covers text. Optional `robot` in the post JSON picks the face per spot: `{"cover": "happy", "result": "love", "cta": "wink"}`; faces: normal, happy, wink, surprised, thinking, sleepy, love. Defaults: sales cover surprised, AI cover happy, result love, last slide wink. Use the robot in every other Hoormand image too (reels covers, stories, ads).
+The engine puts Hoormand's assistant robot (`mascot/hoormand-robot-<face>.png`) on the cover (standing on the evidence card), the result slide and the last slide, and the stories that reuse them. It shrinks itself to the free space and never covers text. Optional `robot` in the post JSON picks the pose and face per spot, as `pose-face` or just `face`: `{"cover": "point-happy", "result": "cheer-love", "cta": "wave-wink"}`. Poses (Ramtin wants them varied, arms up and so on): cheer (both arms up), wave (one arm up), point (arm out toward the text), open (arms open), raise-left; or no pose = standing. Faces: normal, happy, wink, surprised, thinking, sleepy, love (poses exist for happy, wink, normal, surprised, love, thinking). Defaults: cover point-surprised (sales) / point-happy (AI), result cheer-love, last slide wave-wink. Vary poses from post to post so the robot does not look the same every day. Use the robot in every other Hoormand image too (reels covers, stories, ads).
 
 ## Post JSON
 
