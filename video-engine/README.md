@@ -112,6 +112,8 @@ Overlays made for episode 5 can be reused:
 
 ## Reels cover
 
+**With the robot (Ramtin's rule, Dec 2026: Hoormand's robot goes on every cover):** `python3 cover_robot.py scripts/<name>.json` renders a `"style": "hook"` cover with the robot standing beside a narrower evidence card. Add `"robot": {"pose": "point", "face": "star", "tilt": 6}` to the cover block (poses and faces as in carousel-engine/README.md) and pick a different pose for each cover. Example: scripts/cover-unhappy-to-loyal.json, scripts/cover-manager-and-it.json.
+
 `node cover.mjs scripts/epNN-*.json` makes `../clips/epNN-*-cover.jpg` from the script's `cover` block.
 
 The default is `"style": "agency"`, after Ramtin's Pinterest reference. It uses no photo and no Nastaliq, and it has these parts:
