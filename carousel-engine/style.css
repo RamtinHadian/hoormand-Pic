@@ -77,3 +77,13 @@ body.light .mark{filter:invert(1)}
 .win i{flex:none;font-style:normal;width:70px;height:70px;border-radius:50%;background:var(--bar);display:flex;align-items:center;justify-content:center;font:900 38px V}
 .win.w{border:3px solid var(--lime);box-shadow:0 0 0 6px rgba(200,245,58,.18),0 24px 50px var(--shadow)}
 .win.w i{background:var(--lime);color:#111}
+
+/* Hoormand assistant robot (mascot) */
+.has-robot{position:relative}
+.robot{position:absolute;z-index:6;pointer-events:none;filter:drop-shadow(0 22px 26px rgba(0,0,0,.35))}
+.r-cover{left:6px;bottom:calc(100% - 26px);height:400px}
+.card.has-robot .stamp{left:300px}
+.r-result{left:0;bottom:calc(100% + 6px);height:340px}
+.r-cta{left:-10px;bottom:calc(100% - 20px);height:420px}
+.s .lead{max-width:600px !important}
+.next{max-width:700px}

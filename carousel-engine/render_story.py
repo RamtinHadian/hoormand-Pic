@@ -6,7 +6,7 @@ Instagram covers about 250px at the top and bottom of a story, so content stays 
 import json, sys, os, subprocess
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from render import slides_html, theme, top, HERE, fa, PLAY
+from render import slides_html, theme, top, HERE, fa, PLAY, ROBOT_JS
 
 W, H, N = 1080, 1920, 3
 
@@ -35,7 +35,7 @@ def build(post):
                  f'<div class="glow" style="top:1500px"></div>{top("پست جدید · " + meta)}<div class="content">{html_}</div>{go}</section>')
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read().replace("{{HERE}}", HERE) + EXTRA
     return (f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{css}</style></head>'
-            f'<body class="{theme(post)}" style="width:{W*N}px;height:{H}px">{body}</body></html>')
+            f'<body class="{theme(post)}" style="width:{W*N}px;height:{H}px">{body}{ROBOT_JS}</body></html>')
 
 def main():
     post = json.load(open(sys.argv[1], encoding="utf-8"))

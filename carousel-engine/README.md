@@ -25,6 +25,10 @@ No comment-for-DM or checklist offers (owner's rule).
 
 AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer AI analysis, AI funnel analysis, sales coaching, scorecard, sales analysis, automatic sales analysis, AI minutes from text/voice, call-recording to text, smart support answer, AI access, togpt connection, smart Instagram Direct). Never teach or mention outside AI tools such as ChatGPT. For AI posts slides 1–2 teach how to use or read that Hoormand AI feature, slides 3–5 show it with real screens.
 
+## Hoormand robot (Ramtin's rule: use it everywhere)
+
+The engine puts Hoormand's assistant robot (`mascot/hoormand-robot-<face>.png`) on the cover (standing on the evidence card), the result slide and the last slide, and the stories that reuse them. It shrinks itself to the free space and never covers text. Optional `robot` in the post JSON picks the face per spot: `{"cover": "happy", "result": "love", "cta": "wink"}`; faces: normal, happy, wink, surprised, thinking, sleepy, love. Defaults: sales cover surprised, AI cover happy, result love, last slide wink. Use the robot in every other Hoormand image too (reels covers, stories, ads).
+
 ## Post JSON
 
 See `example-post.json`. Fields:

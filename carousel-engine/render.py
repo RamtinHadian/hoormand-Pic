@@ -57,6 +57,39 @@ def shot(src, crop=None):
     im.save(out, quality=92)
     return "file://" + out
 
+ROBOT_DEFAULT = {"sales": {"cover": "surprised", "result": "love", "cta": "wink"},
+                 "ai": {"cover": "happy", "result": "love", "cta": "wink"}}
+ROBOT_FACES = ("normal", "happy", "wink", "surprised", "thinking", "sleepy", "love")
+
+def robot(post, spot, cls):
+    """Hoormand's assistant robot (mascot/hoormand-robot-<face>.png), cached small for rendering"""
+    face = (post.get("robot") or {}).get(spot) or ROBOT_DEFAULT["ai" if post["type"] == "ai" else "sales"][spot]
+    if face not in ROBOT_FACES: face = "normal"
+    src = os.path.join(REPO, "mascot", f"hoormand-robot-{face}.png")
+    out = os.path.join(tempfile.gettempdir(), f"hm_robot_{face}.png")
+    if not os.path.exists(out):
+        im = Image.open(src); im.thumbnail((640, 1200)); im.save(out)
+    return f'<img class="robot {cls}" src="file://{out}">'
+
+ROBOT_JS = """<script>
+/* fit each robot into the free space on the left so it never covers text */
+function fitRobots(){ document.querySelectorAll('.robot').forEach(function(rb){
+  var host = rb.parentElement, sec = rb.closest('section'), hb = host.getBoundingClientRect();
+  var maxH = parseFloat(getComputedStyle(rb).height), w = maxH * 0.53, left = hb.left + 6, right = left + w;
+  var low = sec.getBoundingClientRect().top + 150;
+  sec.querySelectorAll('.content > *').forEach(function(el){
+    if (el.contains(rb) || el === host) return;
+    var rg = document.createRange(); rg.selectNodeContents(el);
+    Array.prototype.forEach.call(rg.getClientRects(), function(r){
+      if (r.width && r.bottom < hb.top + 5 && r.left < right && r.right > left) low = Math.max(low, el.classList.contains('hero') || el.classList.contains('title') || el.classList.contains('next') ? el.getBoundingClientRect().bottom + 30 : r.bottom);
+    });
+  });
+  var room = rb.getBoundingClientRect().bottom - low - 45;
+  if (room < 200) rb.style.display = 'none'; else if (room < maxH) rb.style.height = room + 'px';
+}); }
+window.addEventListener('load', function(){ document.fonts.ready.then(fitRobots); });
+</script>"""
+
 ARROW3D = ""  # kept for old imports; the hook look has no 3D arrow
 
 PLAY = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M9 5l8 7-8 7" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -100,7 +133,7 @@ def slides_html(post):
     out.append(f'''{kick}
       <h1 class="hero">{rich(h["title"])}</h1>
       <p class="lead">{rich(h["sub"])}</p>
-      {evidence(post)}''')
+      {evidence(post).replace('<div class="card">', '<div class="card has-robot">' + robot(post, "cover", "r-cover"), 1)}''')
 
     r = S["rule"]
     cls = ["bad", "good", "ex"]
@@ -128,14 +161,14 @@ def slides_html(post):
                   for i, p in enumerate(z["points"]))
     out.append(f'''<div class="label"><span></span>نتیجه</div>
       <h2 class="title big2">{rich(z["title"])}</h2>
-      <div class="wins">{pts}</div>''')
+      <div class="wins has-robot">{robot(post, "result", "r-result")}{pts}</div>''')
 
     c = S["cta"]
     out.append(f'''<div class="kicker"><span></span>پست بعدی…</div>
       <h2 class="next">{rich(c["teaser"])}</h2>
       <div class="pill">فالو کن که از دستت نره</div>
       <div class="acts"><span>ذخیره کن</span><span>بفرست برای همکارت</span></div>
-      <div class="contact">
+      <div class="contact has-robot">{robot(post, "cta", "r-cta")}
         <div class="rw"><b>@hoormandcrm</b><b>hoormandapp.ir</b></div>
         <img class="mark" src="file://{HERE}/contact-mark.png">
         <div class="ext">داخلی ۵۰۰</div>
@@ -154,7 +187,7 @@ def build(post):
                  f'<div class="glow" style="top:{glow_y}px"></div>{top(meta)}<div class="content">{html_}</div>{foot}</section>')
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read().replace("{{HERE}}", HERE)
     return (f'<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><style>{css}</style></head>'
-            f'<body class="{theme(post)}" style="width:{W*N}px;height:{H}px">{body}</body></html>')
+            f'<body class="{theme(post)}" style="width:{W*N}px;height:{H}px">{body}{ROBOT_JS}</body></html>')
 
 def main():
     post = json.load(open(sys.argv[1], encoding="utf-8"))
