@@ -6,7 +6,7 @@ Instagram covers about 250px at the top and bottom of a story, so content stays 
 import json, sys, os, subprocess
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from render import slides_html, theme, top, HERE, fa, PLAY, ROBOT_JS
+from render import slides_html, theme, top, HERE, fa, PLAY, ROBOT_JS, robot
 
 W, H, N = 1080, 1920, 3
 
@@ -19,6 +19,7 @@ EXTRA = """
 .s .title{font-size:86px}
 .s .lesson p{font-size:37px}
 .s .shot img{max-height:640px}
+.r-story{left:10px;bottom:calc(100% - 18px);height:380px}
 .go{position:absolute;left:70px;right:70px;bottom:260px;z-index:9;display:flex;align-items:center;justify-content:space-between;
  padding:22px 26px 22px 40px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 24px 50px var(--shadow)}
 .go b{font:900 40px V}
@@ -30,7 +31,8 @@ def build(post):
     meta, inner = slides_html(post)
     body = ""
     for k, html_ in enumerate(inner[:N], 1):
-        go = f'<div class="go"><b>پست کاملش توی پیجه</b><small>@hoormandcrm</small><i>{PLAY}</i></div>'
+        rb = robot(post, f"story{k}", "r-story") if k > 1 else ""
+        go = f'<div class="go has-robot">{rb}<b>پست کاملش توی پیجه</b><small>@hoormandcrm</small><i>{PLAY}</i></div>'
         body += (f'<section class="s" style="left:{(k-1)*W}px"><div class="dots"></div>'
                  f'<div class="glow" style="top:1500px"></div>{top("پست جدید · " + meta)}<div class="content">{html_}</div>{go}</section>')
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read().replace("{{HERE}}", HERE) + EXTRA

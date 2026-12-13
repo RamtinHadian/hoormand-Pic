@@ -64,13 +64,14 @@ ROBOT_POSES = {  # (left arm, right arm) rotation in degrees around the shoulder
 ROBOT_POOL = {  # what each spot may pick from, by post number, so the robot changes every day
     "cover": (["point", "up-out", "half-up", "wave", "stand"], ["surprised", "happy", "star", "determined", "thinking", "normal"], False),
     "result": (["cheer", "wide", "up-out", "open", "half-up"], ["love", "happy", "star", "wink"], True),
-    "cta": (["wave", "wave-left", "open", "cheer", "point"], ["wink", "happy", "love", "normal"], True)}
+    "cta": (["wave", "wave-left", "open", "cheer", "point"], ["wink", "happy", "love", "normal"], True),
+    "story": (["wave", "point", "cheer", "half-up", "up-out", "open"], ["happy", "wink", "star", "surprised", "love"], True)}
 
 def _robot_spec(post, spot):
     import random
-    want = (post.get("robot") or {}).get(spot)
-    rnd = random.Random(int(post.get("number", 1)) * 31 + ["cover", "result", "cta"].index(spot))
-    poses, faces, can_flip = ROBOT_POOL[spot]
+    want = (post.get("robot") or {}).get(spot) if not spot.startswith("story") else None
+    rnd = random.Random(int(post.get("number", 1)) * 31 + (["cover", "result", "cta"].index(spot) if spot in ("cover", "result", "cta") else 7 + int(spot[5:] or 0)))
+    poses, faces, can_flip = ROBOT_POOL["story" if spot.startswith("story") else spot]
     spec = {"pose": rnd.choice(poses), "face": rnd.choice(faces), "tilt": rnd.choice([-9, -5, 0, 5, 9]),
             "lean": rnd.choice([-3, 0, 3]), "flip": can_flip and rnd.random() < 0.4}
     if isinstance(want, dict): spec.update(want)
@@ -132,7 +133,7 @@ function fitRobots(){ document.querySelectorAll('.robot').forEach(function(rb){
     });
   });
   var room = rb.getBoundingClientRect().bottom - low - 45;
-  if (room < 200) rb.style.display = 'none'; else if (room < maxH) rb.style.height = room + 'px';
+  if (room < (sec.getBoundingClientRect().height > 1500 ? 150 : 200)) rb.style.display = 'none'; else if (room < maxH) rb.style.height = room + 'px';
 }); }
 window.addEventListener('load', function(){ document.fonts.ready.then(fitRobots); });
 </script>"""
