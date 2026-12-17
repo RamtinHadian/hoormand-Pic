@@ -1,6 +1,6 @@
 # سری هوش مصنوعی و اتوماسیون اداری هورمند (از ۱۴۰۵/۰۹/۲۷)
 
-Ramtin's rule (2026-12-17): from now on EVERY post (both daily posts) is about Hoormand's AI and Hoormand as a complete office-automation system, not only a CRM: AI in CRM, AI in reports, office automation, letters, contracts, minutes. Post 1 (noon) uses theme dark, post 2 (night) theme light, so the grid alternates. Type is always `ai`.
+Ramtin's rule (2026-12-17): from now on EVERY post (both daily posts) is about Hoormand's AI and Hoormand as a complete office-automation system, not only a CRM: AI in CRM, AI in reports, office automation, letters, contracts, minutes. Post 1 (noon) uses theme light, post 2 (night) theme dark, so the grid alternates. Type is always `ai`.
 Claim only what is in the row, in carousel-engine/README.md (AI list and screens) or visible in the screenshot. For contracts and letters, do NOT claim any specific AI ability (e.g. "AI writes the contract") until Ramtin confirms it; show the module itself and pair it with the AI features that exist (minutes, reports, analysis).
 Pick the lowest-numbered row whose number is not in progress.md.
 

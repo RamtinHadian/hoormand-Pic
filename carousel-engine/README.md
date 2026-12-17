@@ -27,7 +27,7 @@ AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer
 
 ## Ramtin's rule from 2026-12-17: all posts are AI + office automation
 
-Every post (both daily posts) is now type `ai` and comes from `scenarios/ai-series.md`: Hoormand's AI and Hoormand as a complete office-automation system (letters, contracts, minutes, workflow, tasks, reports), not only a CRM. Post 1 uses `"theme": "dark"`, post 2 `"theme": "light"`, so the grid alternates. Captions: start every non-empty line with U+200F (right-to-left mark) and write «سی‌آرام» instead of «CRM» inside sentences; Latin words only in hashtags, so Instagram keeps lines right-to-left. First caption line: «هوش مصنوعی هورمند، شمارهٔ N 👇» (no «از ۵۰۰»).
+Every post (both daily posts) is now type `ai` and comes from `scenarios/ai-series.md`: Hoormand's AI and Hoormand as a complete office-automation system (letters, contracts, minutes, workflow, tasks, reports), not only a CRM. Post 1 uses `"theme": "light"`, post 2 `"theme": "dark"`, so the grid alternates. Captions: start every non-empty line with U+200F (right-to-left mark) and write «سی‌آرام» instead of «CRM» inside sentences; Latin words only in hashtags, so Instagram keeps lines right-to-left. First caption line: «هوش مصنوعی هورمند، شمارهٔ N 👇» (no «از ۵۰۰»).
 
 ## Hoormand robot (Ramtin's rule: use it everywhere)
 
