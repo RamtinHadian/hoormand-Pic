@@ -130,6 +130,16 @@ body{font-family:V,sans-serif;color:var(--navy)}
 .cn-cta em{font-style:normal;color:#0b3fa0}
 .cn-ripple{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:6px solid #fff}
 
+/* old bazaar */
+.bz-head{left:50px;right:50px;top:150px;background:#fff8ea;border-radius:36px;padding:26px 30px 36px;text-align:center;font:900 66px/1.45 V;color:#3a2118;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.bz-head em,.bz-end em{font-style:normal;color:#c2571a}
+.bz-bub{background:#fff;border-radius:999px;padding:12px 34px 18px;font:800 44px V;color:#3a2118;white-space:nowrap;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.bz-row{left:50px;right:50px;height:160px;background:#fff;border-radius:34px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;box-shadow:0 16px 40px rgba(20,50,110,.18)}
+.bz-row svg{width:70px;height:70px;stroke:var(--blue);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bz-row .o{font:800 36px V;color:var(--muted);width:270px}.bz-row .ar{font:900 50px V;color:var(--blue)}.bz-row .n{font:900 42px V;color:var(--navy);width:420px}
+.bz-end{left:50px;right:50px;top:610px;text-align:center;font:900 68px/1.5 V;color:#fff}
+.bz-end em{color:var(--yellow)}
+
 /* captions */
 #caps{position:absolute;inset:0;pointer-events:none}
 .cap{position:absolute;left:0;right:0;display:flex;justify-content:center;opacity:0}
@@ -422,7 +432,7 @@ window.build = function (data) {
     B[sc.type](sc, root, t0, t1);
     // captions
     const list = sc.captions || [];
-    const capY = sc.type === 'end' ? 1660 : (sc.captionY || 1022);
+    const capY = sc.type === 'old' ? 1590 : sc.type === 'end' ? 1660 : (sc.captionY || 1022);
     const pad = .1, span = (t1 - t0 - pad) / Math.max(1, list.length);
     list.forEach((c, i) => {
       if (typeof c === 'string') c = { text: c };
@@ -433,7 +443,7 @@ window.build = function (data) {
     });
   });
   // watermark hidden during end card
-  const wm = document.getElementById('wm'); const endStart = total - (data.scenes.at(-1).type === 'end' ? data.scenes.at(-1).dur : 0);
+  const wm = document.getElementById('wm'); const endStart = total - (['end', 'finale'].includes(data.scenes.at(-1).type) ? data.scenes.at(-1).dur : 0);
   anim(wm, [{ t: 0, o: .8 }, { t: endStart, o: .8 }, { t: endStart + .3, o: 0 }]);
   hook(t => { document.getElementById('streak').style.transform = `translateX(${Math.sin(t * .35) * 120}px)`; });
   return total;
@@ -441,5 +451,6 @@ window.build = function (data) {
 </script>
 <script src="presenter.js"></script>
 <script src="atlas.js"></script>
+<script src="bazaar.js"></script>
 </body>
 </html>
