@@ -23,7 +23,11 @@ Fonts (Vazirmatn), the white logo and the phone-number image (`contact-mark.png`
 
 No comment-for-DM or checklist offers (owner's rule).
 
-AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer AI analysis, AI funnel analysis, sales coaching, scorecard, sales analysis, automatic sales analysis, AI minutes from text/voice, call-recording to text, smart support answer, AI access, togpt connection, smart Instagram Direct). Never teach or mention outside AI tools such as ChatGPT. For AI posts slides 1–2 teach how to use or read that Hoormand AI feature, slides 3–5 show it with real screens.
+AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer AI analysis, AI funnel analysis, sales coaching, scorecard, sales analysis, automatic sales analysis, AI minutes from text/voice, call-recording to text, smart support answer, AI access, togpt connection). Never teach or mention outside AI tools such as ChatGPT. For AI posts slides 1–2 teach how to use or read that Hoormand AI feature, slides 3–5 show it with real screens.
+
+## Ramtin's rule from 2026-12-23: no messenger / Corect content in Hoormand posts
+
+Smart Instagram Direct and connecting Telegram, Bale (بله), Rubika, Eitaa or a website chat belong to Corect (کارکت), a separate product, NOT to Hoormand. Never put these, the name Corect/کارکت, or the screenshot corect-channels.jpg in any Hoormand post, story, caption, alt text or teaser. Do not describe Hoormand as answering messages on any messenger. If a scenario row talks about them, skip that row.
 
 ## Ramtin's rule from 2026-12-17: all posts are AI + office automation
 
@@ -78,6 +82,5 @@ See `example-post.json`. Fields:
 - AI funnel analysis: crm-funnel-ai-result.png, crm-funnel-ai-running.png
 - AI sales coaching: sales-coaching.jpg, sales-coaching-spin.jpg; scorecard: sales-scorecard.jpg; sales analysis: sales-analysis.jpg
 - AI minutes from voice: minutes-voice.png; AI settings / smart support answer: ai-settings.png; AI access: ai-access.png
-- Instagram/messenger channels: corect-channels.jpg
 
 Open a screenshot before using it and crop to the part that shows the feature.
