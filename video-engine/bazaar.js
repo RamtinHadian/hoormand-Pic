@@ -67,15 +67,16 @@ const ART = {
     });
   },
   ledger(sc, root, t0, t1) {
+    const k = Math.min(1, (t1 - t0) / 4.6);
     const book = sprite(root, 110, 600, 660, 520, `<rect width="660" height="520" rx="22" fill="#5b2c1d"/><rect x="24" y="22" width="300" height="476" rx="8" fill="#f6e8c6"/><rect x="336" y="22" width="300" height="476" rx="8" fill="#f2e2bb"/>
       ${[0, 1].map(c => Array.from({ length: 9 }, (_, i) => `<path d="M${52 + c * 312} ${82 + i * 46}q30 -14 60 0t60 0t60 0t${40 - (i * 13) % 50} 0" stroke="#4a3524" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')).join('')}`);
-    enter(book, t0 + .1, .6, 120); fx(t0 + .2, 'whoosh', .7);
-    for (let i = 0; i < 9; i++) fx(t0 + .9 + i * .25, 'type', .5);
+    enter(book, t0 + (.1) * k, .6, 120); fx(t0 + (.2) * k, 'whoosh', .7);
+    for (let i = 0; i < 9; i++) fx(t0 + (.9 + i * .25) * k, 'type', .5);
     const stick = sprite(root, 830, 560, 120, 640, `<circle cx="60" cy="20" r="12" fill="#2a1a10"/><path d="M60 20V70" stroke="#2a1a10" stroke-width="6"/><rect x="30" y="60" width="60" height="560" rx="26" fill="#d9a15f" stroke="#7a4a1f" stroke-width="7"/>`);
-    enter(stick, t0 + .5);
-    for (let i = 0; i < 7; i++) { const n = sprite(root, 836, 700 + i * 62, 108, 20, `<path d="M6 4L102 16" stroke="#5a3318" stroke-width="12" stroke-linecap="round"/>`); pop(n, t0 + 1.5 + i * .4, .2); fx(t0 + 1.5 + i * .4, 'click', .8); }
-    const l = bubble(root, 800, 1215, 'چوب‌خط'); pop(l, t0 + 1.4);
-    const l2 = bubble(root, 340, 1150, 'دفتر حساب'); pop(l2, t0 + 1);
+    enter(stick, t0 + (.5) * k);
+    for (let i = 0; i < 7; i++) { const n = sprite(root, 836, 700 + i * 62, 108, 20, `<path d="M6 4L102 16" stroke="#5a3318" stroke-width="12" stroke-linecap="round"/>`); pop(n, t0 + (1.5 + i * .4) * k, .2); fx(t0 + (1.5 + i * .4) * k, 'click', .8); }
+    const l = bubble(root, 800, 1215, 'چوب‌خط'); pop(l, t0 + (1.4) * k);
+    const l2 = bubble(root, 340, 1150, 'دفتر حساب'); pop(l2, t0 + (1) * k);
   },
   errand(sc, root, t0, t1) {
     const haj = person(root, 690, 900, 1.05, {}); place(haj, [{ t: t0, o: 1 }]);
