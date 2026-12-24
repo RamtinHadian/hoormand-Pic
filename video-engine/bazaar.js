@@ -87,6 +87,35 @@ const ART = {
     const b = bubble(root, 420, 620, 'برو بگو فرشت رسیده!'); pop(b, t0 + .4); fx(t0 + .4, 'pop'); fx(t0 + .9, 'swish');
     for (let i = 0; i < 6; i++) fx(t0 + 1.1 + i * .45, 'soft', .8);
   },
+  mirza(sc, root, t0, t1) {
+    const haj = person(root, 130, 860, 1.1, {}); place(haj, [{ t: t0, o: 1 }]);
+    const m = person(root, 640, 880, 1.08, { robe: '#3d4f6b', sash: '#a8432f', cap: '#2f2a26', beard: '#5a4636', old: false }); place(m, [{ t: t0, o: 0, x: 300 }, { t: t0 + 1.1, o: 1, x: 0 }]);
+    counter(root);
+    const paper = sprite(root, 590, 1150, 270, 150, `<rect x="4" y="4" width="262" height="142" rx="8" fill="#f8ebc9" stroke="#b89a66" stroke-width="6"/>`); enter(paper, t0 + 1.5);
+    for (let i = 0; i < 4; i++) { const l = sprite(root, 620, 1176 + i * 28, 210, 14, `<path d="M205 7q-18 -8 -36 0t-36 0t-36 0t-36 0t-36 0t-20 0" stroke="#4a3524" stroke-width="5" fill="none"/>`); anim(l, [{ t: t0 + 5 + i * .7, o: 0, x: 40 }, { t: t0 + 5.6 + i * .7, o: 1, x: 0 }]); fx(t0 + 5 + i * .7, 'scratch', .5); }
+    const q = sprite(root, 790, 1040, 90, 170, `<path d="M10 165Q20 60 82 6Q84 80 22 130Z" fill="#fff" stroke="#8a7a60" stroke-width="4"/>`); enter(q, t0 + 1.6);
+    hook(t => { if (t > t0 + 5) q.style.transform = `translate(${-90 + Math.sin(t * 9) * 60}px,${60 + Math.sin(t * 17) * 8}px)`; });
+    const b = bubble(root, 90, 640, 'میرزا، قربون دستت!'); pop(b, t0 + 3); fx(t0 + 3, 'pop');
+    const b2 = bubble(root, 250, 760, 'بنویس بارش رسیده'); pop(b2, t0 + 5.2); fx(t0 + 5.2, 'pop');
+  },
+  elder(sc, root, t0, t1) {
+    const haj = person(root, 110, 860, 1.1, {}); place(haj, [{ t: t0, o: 0, x: -250 }, { t: t0 + 1.2, o: 1, x: 0 }]);
+    const e = person(root, 660, 860, 1.15, { robe: '#355e4a', sash: '#c99a3b', cap: '#dfe8d8' }); place(e, [{ t: t0, o: 1 }]);
+    counter(root);
+    const sam = sprite(root, 440, 1010, 200, 250, `<path d="M70 20h60v30H70Z" fill="#d9a441"/><path d="M45 50h110q25 70-5 140H50q-30-70-5-140Z" fill="#e8bb55" stroke="#8a5f17" stroke-width="6"/><path d="M70 190h60l20 45H50Z" fill="#c8912f"/><path d="M45 130H10v22h28M155 90h30v40h-28" stroke="#8a5f17" stroke-width="10" fill="none"/>`); enter(sam, t0 + .4);
+    [320, 690].forEach((x, i) => { const c = sprite(root, x, 1180, 70, 90, `<path d="M15 20h40q-12 22 0 45H15q12-23 0-45Z" fill="#c0611f" stroke="#fff" stroke-width="5"/><ellipse cx="35" cy="75" rx="32" ry="9" fill="#f3efe6"/>`); pop(c, t0 + 4 + i * .2); });
+    fx(t0 + 4, 'click');
+    const b = bubble(root, 420, 640, 'زمستون سردی تو راهه'); pop(b, t0 + 6.1); fx(t0 + 6.1, 'pop');
+    const b2 = bubble(root, 500, 760, 'پشمی زیاد بیار!'); pop(b2, t0 + 7.7); fx(t0 + 7.7, 'pop');
+    for (let i = 0; i < 26; i++) { const f = sprite(root, 40 + (i * 241) % 1000, 380, 22, 22, `<circle cx="11" cy="11" r="9" fill="#fff" opacity=".85"/>`); const a = t0 + 6 + (i % 9) * .25; anim(f, [{ t: a - .01, o: 0, y: 0 }, { t: a + .2, o: 1 }, { t: a + 3, o: .8, y: 900, x: (i % 2 ? 70 : -70), e: 'lin' }]); }
+  },
+  night(sc, root, t0, t1) {
+    sprite(root, 800, 380, 180, 180, `<path d="M120 20a75 75 0 1 0 40 120a62 62 0 0 1-40-120Z" fill="#ffe9a8"/>`);
+    const haj = person(root, 640, 880, 1.15, {}); place(haj, [{ t: t0, o: 1 }]);
+    const boy = person(root, 150, 940, .95, { robe: '#2f7a5c', sash: '#c97b32', beard: null, cap: '#b9472f', old: false }); place(boy, [{ t: t0, o: 0, x: -300 }, { t: t0 + 1.4, o: 1, x: 0 }]);
+    const b = bubble(root, 380, 640, 'پسر، زیادی هولش کردی'); pop(b, t0 + 4.4); fx(t0 + 4.4, 'pop');
+    const b2 = bubble(root, 300, 760, 'فردا اول حالشو بپرس'); pop(b2, t0 + 7); fx(t0 + 7, 'ding', .5);
+  },
   busy(sc, root, t0, t1) {
     const haj = person(root, 390, 860, 1.2, {});
     hook(t => { haj.el.style.transform = `translate(${t > t0 + 2 ? Math.sin(t * 22) * 7 : 0}px,0) scale(1.2)`; });
@@ -106,7 +135,7 @@ const ART = {
 };
 
 B.old = (sc, root, t0, t1) => {
-  scenery(root, t0, t1, sc.art === 'busy');
+  scenery(root, t0, t1, sc.art === 'busy' || sc.art === 'night');
   ART[sc.art](sc, root, t0, t1);
   const hd = h(`<div class="abs bz-head">${richSub(sc.head)}</div>`); root.appendChild(hd); enter(hd, t0 + .15, .45, -50); fx(t0 + .1, 'swoosh' , .7);
 };
