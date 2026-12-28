@@ -25,6 +25,10 @@ No comment-for-DM or checklist offers (owner's rule).
 
 AI posts (even scenario numbers) teach ONLY Hoormand's own AI features (customer AI analysis, AI funnel analysis, sales coaching, scorecard, sales analysis, automatic sales analysis, AI minutes from text/voice, call-recording to text, smart support answer, AI access, togpt connection). Never teach or mention outside AI tools such as ChatGPT. For AI posts slides 1–2 teach how to use or read that Hoormand AI feature, slides 3–5 show it with real screens.
 
+## Ramtin's rule from 2026-12-28: one story per post
+
+Only story-01 of each post is published (one story per post, two a day). render_story.py may still write three files; only the first is used.
+
 ## Ramtin's rule from 2026-12-23: no messenger / Corect content in Hoormand posts
 
 Smart Instagram Direct and connecting Telegram, Bale (بله), Rubika, Eitaa or a website chat belong to Corect (کارکت), a separate product, NOT to Hoormand. Never put these, the name Corect/کارکت, or the screenshot corect-channels.jpg in any Hoormand post, story, caption, alt text or teaser. Do not describe Hoormand as answering messages on any messenger. If a scenario row talks about them, skip that row.
